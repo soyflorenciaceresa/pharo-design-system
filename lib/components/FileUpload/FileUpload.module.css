@@ -1,0 +1,188 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  width: 100%;
+}
+
+.label {
+  font-family: var(--font-family-base);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-text-default);
+}
+
+/* Visualmente oculto — accesible por teclado/lector de pantalla; la zona visible es su <label>. */
+.input,
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Zona para elegir o soltar archivos */
+.zone {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  width: 100%;
+  padding: var(--spacing-lg);
+  border: 1px dashed var(--color-border-default);
+  border-radius: var(--radius-5);
+  background: var(--color-surface-hover);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.zone:hover {
+  border-color: var(--color-text-secondary);
+}
+
+/* Archivo sobre la zona (arrastrando) */
+.zoneDrag {
+  border-color: var(--color-primary-default);
+  background: var(--color-info-subtle);
+}
+
+.input:focus-visible + .zone {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.zoneDisabled {
+  cursor: not-allowed;
+  background: var(--surface-input-disabled);
+  border-color: var(--border-input-disabled);
+}
+
+.zoneDisabled .zoneHeading,
+.zoneDisabled .zoneDescription,
+.zoneDisabled .zoneLink {
+  color: var(--color-text-disabled);
+}
+
+.zoneDisabled:hover {
+  border-color: var(--border-input-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zone { transition: none; }
+}
+
+.zoneIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-default);
+  color: var(--color-text-default);
+}
+
+.zoneText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.zoneHeading {
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-default);
+}
+
+.zoneDescription {
+  font-family: var(--font-family-base);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.zoneLink {
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text-default);
+  text-decoration: underline;
+}
+
+/* Lista de archivos elegidos */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md-dense);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-hover);
+}
+
+.itemError {
+  background: var(--color-danger-subtle);
+}
+
+.itemText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.itemName {
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text-default);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemMessage {
+  font-family: var(--font-family-base);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-danger-default);
+}
+
+.spinnerWrap {
+  display: inline-flex;
+  color: var(--color-primary-default);
+}
+
+.spinner {
+  animation: fuSpin 0.9s linear infinite;
+}
+
+@keyframes fuSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}

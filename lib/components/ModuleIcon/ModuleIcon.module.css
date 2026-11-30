@@ -1,0 +1,24 @@
+.moduleIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+}
+
+.moduleIcon[data-size='sm'] { width: 28px; height: 28px; }
+.moduleIcon[data-size='md'] { width: 36px; height: 36px; }
+
+/* Paleta de acento por módulo: ícono = `color/accent/<n>`, fondo = `color/accent/<n>-subtle`. `blue` usa los
+   tokens primarios y `neutral` (gris, sin equivalente en la paleta de acento de Figma) el fondo y el texto de
+   superficie, para los módulos que no llevan color. */
+.moduleIcon[data-accent='blue'] { background: var(--color-primary-disabled); color: var(--color-primary-default); }
+.moduleIcon[data-accent='violet'] { background: var(--color-accent-violet-subtle); color: var(--color-accent-violet); }
+.moduleIcon[data-accent='green'] { background: var(--color-accent-green-subtle); color: var(--color-accent-green); }
+.moduleIcon[data-accent='amber'] { background: var(--color-accent-amber-subtle); color: var(--color-accent-amber); }
+.moduleIcon[data-accent='red'] { background: var(--color-accent-red-subtle); color: var(--color-accent-red); }
+.moduleIcon[data-accent='cyan'] { background: var(--color-accent-cyan-subtle); color: var(--color-accent-cyan); }
+.moduleIcon[data-accent='pink'] { background: var(--color-accent-pink-subtle); color: var(--color-accent-pink); }
+.moduleIcon[data-accent='indigo'] { background: var(--color-accent-indigo-subtle); color: var(--color-accent-indigo); }
+.moduleIcon[data-accent='neutral'] { background: var(--color-surface-selected); color: var(--color-text-secondary); }

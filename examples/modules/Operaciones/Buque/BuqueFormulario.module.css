@@ -1,0 +1,45 @@
+.lookup {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+/* Misma tipografía que la etiqueta de TextField. */
+.lookupLabel {
+  font-family: var(--font-family-base);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-text-default);
+}
+
+.lookupInputs {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+/* Par código + denominación: debajo de ~280px de ancho de campo se apilan. */
+@container (max-width: 279px) {
+  .lookupInputs { flex-direction: column; }
+  .lookupCodigo { flex: 0 0 auto; }
+}
+
+.lookupCodigo {
+  flex: 0 0 35%;
+  min-width: 0;
+}
+
+.lookupDenominacion {
+  flex: 1;
+  min-width: 0;
+}
+
+.notFound {
+  margin: 0;
+  padding: 0 var(--spacing-lg);
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}

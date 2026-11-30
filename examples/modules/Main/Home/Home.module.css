@@ -1,0 +1,67 @@
+.root {
+  width: 100%;
+  max-width: var(--size-content-max-wide);
+  margin: 0 auto;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  width: 100%;
+}
+
+.bottomRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-xl);
+  width: 100%;
+  margin-top: var(--spacing-xl);
+}
+
+.modulesCol {
+  flex: 1 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* Grilla de módulos: 174px es el ancho MÍNIMO de card (el tamaño del diseño
+   aprobado). `auto-fill` agrega una columna apenas entra otra card de 174px, y
+   `1fr` reparte el sobrante en partes iguales entre las columnas — la fila
+   siempre queda llena, sin espacio de sobra a la derecha. Para que al
+   estirarse mantenga la proporción del diseño, cada card fija
+   `aspect-ratio: 174 / 133` (ancho × alto a 174px de ancho): crece el alto en
+   la misma proporción que el ancho. El JS de Home.jsx replica el mismo cálculo
+   de columnas (ancho mínimo + gap) para armar la paginación de 3 filas — ver
+   MODULE_CARD_WIDTH/MODULE_GRID_GAP. */
+.modulesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(174px, 1fr));
+  gap: var(--spacing-md);
+  width: 100%;
+}
+
+.modulesGrid > * {
+  aspect-ratio: 174 / 133;
+}
+
+.activityCol {
+  flex-shrink: 0;
+  width: 302px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* Pie de la sección Módulos: paginación a la izquierda y, en el estado inicial
+   con al menos un módulo elegido, el botón Guardar a la derecha (misma línea). */
+.modulesFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  width: 100%;
+}

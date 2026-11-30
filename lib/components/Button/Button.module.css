@@ -1,0 +1,104 @@
+/* Button — Figma 591:1937 (spec 595:17, handoff 605:91). Tamaño único (md). */
+.btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-gap-button);
+  max-width: 100%;
+  padding: var(--spacing-padding-button-y) var(--spacing-padding-button-x);
+  border-radius: var(--radius-button);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-button-label);
+  font-weight: var(--font-weight-button-label);
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative; /* ancla del área táctil ampliada (pointer: coarse) */
+  transition: background-color 120ms ease-out, color 120ms ease-out, box-shadow 120ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+}
+
+/* Área táctil mínima de 44×44 en pantallas táctiles (WCAG 2.5.5), sin cambiar el tamaño visual:
+   un pseudo-elemento transparente centrado amplía la zona activa sin afectar el layout. */
+@media (pointer: coarse) {
+  .btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Primary — acción principal (incluye ícono leading/trailing e Icon Only). */
+.primary { background: var(--surface-action-default); color: var(--text-on-action); }
+.primary:hover { background: var(--surface-action-hover); }
+.primary:active { background: var(--surface-action-pressed); }
+.primary:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-border-focus); }
+
+/* Secondary — acción secundaria. El borde va con box-shadow inset (recomendación
+   del handoff) para que mida lo mismo que Solid/Text y se alineen en fila. */
+.secondary {
+  background: var(--surface-action-secondary-default);
+  color: var(--text-action-secondary-default);
+  box-shadow: inset 0 0 0 var(--border-action-secondary-width) var(--border-action-secondary-default);
+}
+.secondary:hover {
+  background: var(--surface-action-secondary-hover);
+  color: var(--text-action-secondary-hover);
+  box-shadow: inset 0 0 0 var(--border-action-secondary-width) var(--border-action-secondary-hover);
+}
+.secondary:active {
+  background: var(--surface-action-secondary-pressed);
+  color: var(--text-action-secondary-pressed);
+  box-shadow: inset 0 0 0 var(--border-action-secondary-width) var(--border-action-secondary-pressed);
+}
+/* Figma: borde 1px default + anillo externo de 2px. */
+.secondary:focus-visible {
+  box-shadow:
+    inset 0 0 0 var(--border-action-secondary-width) var(--border-action-secondary-default),
+    0 0 0 var(--border-width-focus) var(--color-border-focus);
+}
+
+/* Tertiary — acción terciaria / baja jerarquía. */
+.tertiary { background: transparent; color: var(--text-action-secondary-default); }
+.tertiary:hover { background: var(--surface-action-secondary-hover); color: var(--text-action-secondary-hover); }
+.tertiary:active { background: var(--surface-action-secondary-pressed); color: var(--text-action-secondary-pressed); }
+.tertiary:focus-visible { box-shadow: inset 0 0 0 var(--border-width-focus) var(--color-border-focus); }
+
+/* Disabled gana sobre todo: no recibe hover, active ni foco. */
+.btn:disabled { cursor: not-allowed; color: var(--color-text-disabled); }
+.primary:disabled { background: var(--surface-action-disabled); box-shadow: none; }
+.secondary:disabled {
+  background: var(--surface-action-secondary-disabled);
+  box-shadow: inset 0 0 0 var(--border-action-secondary-width) var(--border-action-secondary-disabled);
+}
+.tertiary:disabled { background: transparent; box-shadow: none; }
+
+/* Icon Only — cuadrado, padding-y en los 4 lados. */
+.iconOnly { padding: var(--spacing-padding-button-y); }
+
+.icon {
+  display: flex;
+  flex: none;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+.icon > svg { width: 100%; height: 100%; }
+
+/* Una sola línea; si el padre limita el ancho, ellipsis en el label. */
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (forced-colors: active) {
+  .btn { border: 1px solid ButtonText; }
+}

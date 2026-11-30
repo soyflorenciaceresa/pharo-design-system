@@ -1,0 +1,88 @@
+/* Alert — Figma component set 782:1946 (Type) + placement (page / section / inline). */
+.alert {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  width: 100%;
+  padding: var(--spacing-md);
+  background: var(--al-bg);
+  color: var(--al-fg);
+  border-left: 3px solid var(--al-accent);
+  font-family: var(--font-family-base);
+}
+
+/* Colores por Type — tokens color/<tipo>/subtle, on-subtle y default (Info usa color/primary/default). */
+.alert[data-type='info'] { --al-bg: var(--color-info-subtle); --al-fg: var(--color-info-on-subtle); --al-accent: var(--color-primary-default); }
+.alert[data-type='success'] { --al-bg: var(--color-success-subtle); --al-fg: var(--color-success-on-subtle); --al-accent: var(--color-success-default); }
+.alert[data-type='error'] { --al-bg: var(--color-danger-subtle); --al-fg: var(--color-danger-on-subtle); --al-accent: var(--color-danger-default); }
+.alert[data-type='warning'] { --al-bg: var(--color-warning-subtle); --al-fg: var(--color-warning-on-subtle); --al-accent: var(--color-warning-default); }
+
+/* page: el diseño de Figma tal cual (franja izquierda, fondo, esquinas rectas). */
+
+/* section: sin franja izquierda y con esquinas redondeadas. */
+.alert[data-placement='section'] {
+  border-left: 0;
+  border-radius: var(--radius-md);
+}
+
+/* inline: sin fondo ni franja lateral. */
+.alert[data-placement='inline'] {
+  background: transparent;
+  border-left: 0;
+}
+
+.icon {
+  flex: none;
+  color: var(--al-accent);
+  /* Centrado con la primera línea (el título): (alto de línea − 20px) / 2. */
+  margin-top: calc((var(--font-size-body-lg) * var(--font-line-height-base) - 20px) / 2);
+}
+
+.close {
+  all: unset;
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: calc((var(--font-size-body-lg) * var(--font-line-height-base) - 20px) / 2);
+  color: var(--al-fg);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.close:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+/* Área táctil de 44×44 sin cambiar el tamaño visual. */
+@media (pointer: coarse) {
+  .close::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--font-line-height-base);
+}
+
+.message {
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-base);
+}

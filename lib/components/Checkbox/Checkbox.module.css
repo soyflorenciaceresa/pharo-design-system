@@ -1,0 +1,71 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+}
+
+.box {
+  position: relative;
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.box input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.boxVisual {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-default);
+}
+
+.checked {
+  background: var(--color-primary-default);
+  border-color: var(--color-primary-default);
+}
+
+.box input:focus-visible + .boxVisual {
+  outline: 2px solid var(--color-accent-sidebar);
+  outline-offset: 2px;
+}
+
+.label {
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-text-default);
+}
+
+/* Disabled — mismo criterio que TextField (surface/border-input-disabled) */
+
+.disabled {
+  cursor: not-allowed;
+}
+
+.disabled .box input {
+  cursor: not-allowed;
+}
+
+.boxDisabled {
+  background: var(--surface-input-disabled);
+  border-color: var(--border-input-disabled);
+}
+
+.disabled .label {
+  color: var(--color-text-disabled);
+}

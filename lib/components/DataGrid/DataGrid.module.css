@@ -1,0 +1,405 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.root {
+  --dg-pad-y: var(--spacing-sm);
+}
+
+.densityCompact {
+  --dg-pad-y: var(--spacing-xs);
+}
+
+.densityRelaxed {
+  --dg-pad-y: var(--spacing-md-dense);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-md-dense);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+/* Slot de la izquierda (filtros u otros controles de la pantalla). */
+.toolbarSlot {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+/* Con solo el buscador, queda alineado a la derecha. */
+.toolbar > .search:only-child {
+  margin-left: auto;
+}
+
+/* Barra de acciones en lote: reemplaza al buscador mientras hay filas seleccionadas; mismo color de fondo que el Alert info. */
+.toolbarBulk {
+  padding: var(--spacing-sm);
+}
+
+.bulkBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--spacing-sm) var(--spacing-md-dense);
+  background: var(--color-info-subtle);
+  border-radius: var(--radius-md);
+}
+
+.bulkLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md-dense);
+}
+
+/* Cuadro con guion (selección parcial); al tocarlo se deselecciona todo. */
+.bulkCheck {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-default);
+  cursor: pointer;
+}
+
+.bulkCheck:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.bulkDash {
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-info-on-subtle);
+}
+
+.bulkCount {
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-info-on-subtle);
+}
+
+.bulkActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.search {
+  width: 100%;
+  max-width: 360px;
+}
+
+.grid {
+  width: 100%;
+  background: var(--color-surface-default);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.gridBorderless {
+  border: none;
+}
+
+/* Área desplazable: horizontal si la tabla no entra y vertical si se limita el alto (`maxHeight`). */
+.scroll {
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+}
+
+.headerSticky {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface-default);
+}
+
+.headerRow,
+.row {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.headerRow:last-child,
+.row:last-child {
+  border-bottom: none;
+}
+
+.row {
+  background: var(--color-surface-default);
+  transition: background-color 0.1s ease;
+}
+
+.row:hover {
+  background: var(--color-surface-hover);
+}
+
+.row.rowSelected,
+.row.rowSelected:hover {
+  background: var(--color-surface-selected);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row { transition: none; }
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: var(--dg-pad-y) var(--spacing-md-dense);
+}
+
+.alignRight {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.alignCenter {
+  justify-content: center;
+  text-align: center;
+}
+
+.cellFlex {
+  flex: 1 0 0;
+}
+
+.checkboxCell {
+  flex-shrink: 0;
+  width: 56px;
+}
+
+.actionsCell {
+  flex-shrink: 0;
+  width: 132px;
+}
+
+.headerCell {
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cellText {
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-text-default);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sin filas: la tabla queda solo con su encabezado y el mensaje debajo. */
+.empty {
+  border-top: 1px solid var(--color-border-default);
+  padding: var(--spacing-lg) var(--spacing-md-dense);
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* Checkbox */
+
+.checkbox {
+  position: relative;
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.checkbox input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.checkboxBox {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-default);
+}
+
+.checkboxChecked {
+  background: var(--color-primary-default);
+  border-color: var(--color-primary-default);
+}
+
+.checkboxDash {
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-text-inverse);
+}
+
+.checkbox input:focus-visible + .checkboxBox {
+  outline: 2px solid var(--color-accent-sidebar);
+  outline-offset: 2px;
+}
+
+/* Actions */
+
+.actionsGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.actionButton {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xs);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.actionButton:hover {
+  color: var(--color-text-default);
+}
+
+.actionButton:focus-visible {
+  outline: 2px solid var(--color-accent-sidebar);
+  outline-offset: 2px;
+}
+
+/* Orden por columna */
+
+.sortButton {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  max-width: 100%;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.sortButton:hover {
+  color: var(--color-text-default);
+}
+
+.sortButton:focus-visible {
+  outline: 2px solid var(--color-accent-sidebar);
+  outline-offset: 2px;
+}
+
+.sortLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sortIcon {
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.sortIconActive {
+  opacity: 1;
+  color: var(--color-text-default);
+}
+
+/* Carga: filas con barras en lugar de datos */
+
+.skeleton {
+  display: block;
+  height: 12px;
+  width: 70%;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-selected);
+  animation: dgPulse 1.2s ease-in-out infinite;
+}
+
+.skeletonShort {
+  width: 48px;
+}
+
+.skeletonBox {
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes dgPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+/* Paginación */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md-dense);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.footerCount {
+  font-family: var(--font-family-base);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Solo para lectores de pantalla */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
