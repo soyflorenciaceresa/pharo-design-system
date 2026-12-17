@@ -33,3 +33,13 @@
   color: var(--color-text-secondary);
   white-space: nowrap;
 }
+
+/* Extensiones sin frame de Figma */
+.size { display: flex; align-items: center; gap: var(--spacing-sm); margin-right: var(--spacing-sm); }
+.select {
+  box-sizing: border-box; padding: var(--spacing-1) var(--spacing-sm);
+  border: 1px solid var(--color-border-default); border-radius: var(--radius-sm);
+  background: var(--color-surface-default); color: var(--color-text-default);
+  font-family: var(--font-family-base); font-size: 12px; cursor: pointer;
+}
+.select:focus-visible { outline: 2px solid var(--color-accent-sidebar); outline-offset: 1px; }

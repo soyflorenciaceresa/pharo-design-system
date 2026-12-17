@@ -67,6 +67,67 @@ npm run dev
 
 (Si `npm install` falla por permisos en el caché global de npm — problema del sistema, no del proyecto — usar `npm install --cache /tmp/npm-cache-pharo` como alternativa.)
 
+## Etapa 2 — Componentes básicos (a pedido; construidos en código, sin frame de Figma)
+
+> **Todos los componentes de esta sección son propuestas sin frame de Figma ni validación de diseño** (el archivo de Figma está desactualizado; se decidió construir en código). Usan solo tokens existentes, más los 3 niveles de elevación nuevos. Demo en vivo: docs → Components → *Etapa 2 · Básicos*.
+
+### Tokens nuevos de elevación (`tokens/tokens.css`, sección *Solo en código*)
+
+- `--elevation-1` (cards interactivas, headers sticky; usado por Switch y SegmentedControl), `--elevation-2` (overlays anclados: Tooltip, Popover, Menu, **y ahora Dropdown, Combobox y Calendar**, que tenían la misma sombra hardcodeada) y `--elevation-3` (overlays que toman el foco: **Dialog**, y Drawer a futuro). `--color-overlay-scrim` para el fondo del overlay (el scrim de `Dialog` todavía usa su valor propio — migrar cuando se valide).
+- ⚠️ El `box-shadow` de `Dialog` cambió levemente (antes `0 20px 40px rgba(15,30,52,.2)…`, ahora `--elevation-3`). Pendiente: crear la variable en Figma y regenerar.
+
+### Componentes nuevos (todos en `lib/components/<Nombre>/`, CSS Modules)
+
+| Componente | API | Decisiones sin referencia de Figma |
+|---|---|---|
+| `Spinner` | `size` sm/md/lg, `label`, `decorative` | Anillo con color heredable (`--spinner-color`); `role="status"` salvo `decorative`. |
+| `IconButton` | `icon`, `label` (obligatorio), `variant` (default `tertiary`) + props de Button | Composición de `Button iconOnly`; `label` = aria-label + title. |
+| `Radio` / `RadioGroup` | `RadioGroup`: `legend`, `options[{value,label,disabled}]`, `value`, `onChange(value)`, `orientation`, `error` | `fieldset`/`legend` nativo; mismo patrón de estados que Checkbox. |
+| `Switch` | `label`, `checked`, `onChange`, `disabled` | `role="switch"`; para efecto inmediato (Checkbox queda para formularios con envío). Pista 36×20. |
+| `SegmentedControl` | `options[{value,label,icon,disabled}]`, `value`, `onChange(value)`, `aria-label`, `fullWidth` | Radios nativos (flechas de teclado gratis); 2–5 opciones cortas. |
+| `Chip` | `children`, `selected`, `onClick`, `onRemove`, `removeLabel`, `icon`, `disabled` | Cubre Tag (sin handlers), Selection chip (`onClick`+`selected`, `aria-pressed`) y chip removible. Distinto de `Badge` (estado del sistema). |
+| `Avatar` / `AvatarGroup` | `name`, `src`, `size`; grupo: `people`, `max` | Iniciales sobre `--color-avatar-1…6` (color estable por nombre); cae a iniciales si la imagen falla. |
+| `Progress` | `value`, `max`, `label`, `showValue`, `variant` default/success/danger | Sin `value` = indeterminada; `role="progressbar"`. |
+| `Skeleton` | `shape` text/rect/circle, `width`, `height`, `lines` | Decorativo; el contenedor lleva `aria-busy`. |
+| `Tooltip` | `content`, `placement`, `delay` (300 ms), un hijo enfocable | Solo texto; superficie `--color-surface-inverse`; Esc cierra; `aria-describedby`. |
+| `Popover` | `open`, `onOpenChange`, `trigger(props)`, `placement`, `label` | Controlado; cierra con Esc y clic afuera; contenido libre. Sin colisión con bordes del viewport (pendiente). |
+| `Menu` | `trigger(props)`, `items[{id,label,icon,onSelect,destructive,disabled,separatorBefore}]`, `placement` | Menú de comandos (no selector de valor: para eso `Dropdown`); ↑ ↓ Home End Enter Esc. Sin submenús (pendiente). |
+| `Stepper` | `steps[{id,label,description}]`, `current`, `error`, `orientation` | Indicador, no navegación; pasos no clickeables; `aria-current="step"`. |
+
+### Cierre de la Etapa 2 — componentes y extensiones agregados después
+
+**Componentes existentes modificados** (retrocompatibles, sin frame de Figma las extensiones):
+- `Tabs`: `variant` `'underline'` (default, el de Figma) | `'boxed'`; `orientation` `'horizontal'` | `'vertical'`; `aria-label`; items con `disabled`; teclado de flechas / Inicio / Fin (roving tabindex).
+- `TextField`: `prefix` / `suffix` (= **Input Group**: texto o nodo dentro del mismo borde; un botón addon debe llevar su `aria-label`); ahora usa `forwardRef` e `inputClassName`. Sin addons es idéntico al de Figma.
+- `Pagination`: `total` + `pageSize` (muestra "1–10 de 87") y `pageSizeOptions` + `onPageSizeChange(n)` ("Filas por página", `<select>` nativo). La API original no cambia.
+- `Calendar`: ahora exporta sus helpers de fecha (`MONTHS`, `WEEKDAYS`, `toIso`, `fromIso`, `formatIso`, `parseDateText`, `todayParts`) para DateRangePicker / DateTimePicker (no son API pública del sistema).
+- `icons.jsx`: se sumaron a la lista de Bootstrap Icons `check-lg`, `clock`, `eye-slash`, `dash`, `grid-3x3-gap`, `person`, `chevron-up`.
+- Nuevo hook interno `utils/useFocusTrap.js` (Drawer, CommandMenu): foco adentro al abrir, Tab atrapado, foco devuelto al cerrar.
+
+**Componentes nuevos** (todos sin frame de Figma ni validación de diseño):
+
+| Componente | Carpeta | API | Decisiones sin referencia de Figma |
+|---|---|---|---|
+| `ButtonGroup` | `ButtonGroup/` | `attached`, `align` `start`/`end`, `aria-label` | Sin `attached` = fila con espacio (como `Action Group` de Figma); con `attached` los botones comparten borde (pensado para `secondary` de igual peso). |
+| `PasswordField` | `Input/PasswordField/` | props de `TextField` + `autoComplete` | Botón mostrar/ocultar como `suffix`, `aria-pressed`. |
+| `NumericField`, `CurrencyField`, `PercentField`, `QuantityField` | `Input/NumericField/` | `value` (número o ''), `onChange({target:{value:number}})`, `decimals`, `min`, `max`, `step`, `stepper`, `prefix`/`suffix` | Formato es-AR (miles `.`, decimales `,`); texto libre al escribir, formatea y aplica min/max al salir; Currency = `$` + 2 decimales + min 0; Percent = `%` + 0–100; Quantity = entero con − / + y flechas ↑ ↓. |
+| `MaskedField` | `Input/MaskedField/` | `mask` (`9` dígito, `a` letra→mayúscula, `*` cualquiera), `onChange({target:{value, raw}})` | El valor emitido es el texto ya enmascarado; `raw` = solo los caracteres editables. Ej. CUIT `99-99999999-9`. |
+| `MultiSelect` | `Input/MultiSelect/` | como `Combobox` pero `value` = array y `onChange({target:{value:[...]}})` | Elegidos = `Chip` removibles dentro del campo; la lista sigue abierta al elegir; Backspace quita el último. |
+| `Autocomplete` | `Input/Autocomplete/` | `value` (texto), `suggestions` (strings), `minChars`, `maxSuggestions` | Texto libre con sugerencias (a diferencia de `Combobox`, que solo permite elegir del catálogo). |
+| `TimePicker` | `Input/TimePicker/` | `value` `HH:MM`, `step` (min), `min`, `max` | Se puede escribir ("9", "930", "09:30") o elegir de la lista; 24 h. |
+| `DateTimePicker` | `Input/DateTimePicker/` | `value` `AAAA-MM-DDTHH:MM` | Compone `Calendar` + `TimePicker`; con fecha pero sin hora emite solo la fecha. |
+| `PeriodPicker` (`MonthPicker`, `YearPicker`) | `Input/PeriodPicker/` | `mode`, `value` `AAAA-MM` / `AAAA`, `min`, `max` | Campo de solo lectura + grilla de 12 meses (año navegable) o 12 años por página. |
+| `DateRangePicker` | `Input/DateRangePicker/` | `value` `{start, end}` (ISO), `min`, `max` | Un mes visible; 1.er clic = inicio, 2.º = fin (se invierten si es anterior), previsualiza el rango; campo de solo lectura (no se tipea). |
+| `Drawer` | `Drawer/` | `open`, `title`, `onClose`, `footer`, `side`, `width` | Modal con `--elevation-3` + scrim; Esc / clic afuera / ×; foco atrapado y devuelto. En pantallas angostas ocupa todo el ancho. |
+| `ConfirmDialog` | `ConfirmDialog/` | `open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `loading`, `onConfirm`, `onCancel` | Compone `Dialog` + `Button`; con `loading` no se puede cerrar. El label debe nombrar la acción. |
+| `ContextMenu` | `ContextMenu/` | `items` (los de `Menu`), `as`, `onOpen(event)` | Clic derecho / tecla Menú / Mayús+F10; **nunca el único camino a una acción**. Se mantiene dentro del viewport (estimación de tamaño). |
+| `CommandMenu` + `useCommandShortcut` | `CommandMenu/` | `open`, `onClose`, `commands[{id,label,group,icon,shortcut,keywords,onSelect}]` | Paleta ⌘/Ctrl+K: filtra por label + keywords sin tildes; la pantalla registra el atajo con el hook. |
+| `ModuleSelector` | `ModuleSelector/` | `modules[{id,title,icon,accent,href}]`, `currentId`, `onSelect` | Compone `Popover` + `ModuleIcon`; misma forma que `config/modules.js`; con `href` renderiza links reales. |
+| `UserProfileMenu` | `UserProfileMenu/` | `user{name,email,src}`, `items`, `onSignOut`, `compact` | Compone `Avatar` + `Menu`; "Cerrar sesión" se agrega solo si hay `onSignOut`. El Sidebar ya tiene su propio pie de usuario. |
+
+### Todavía no resuelto de la Etapa 2
+Popover / Menu / Tooltip no se reposicionan al chocar con el borde del viewport (los pickers sí, vía `FloatingPanel`); Menu sin submenús; DateRangePicker de un solo mes y sin tipeo; el scrim de `Dialog` mantiene su valor propio; Autocomplete ancla su lista al campo completo (incluye label).
+
 ## Componentes disponibles (`lib/components/`)
 
 ### `Sidebar` — `lib/components/Sidebar/`
@@ -368,7 +429,7 @@ import Button from '../../components/Button/Button.jsx';
 - **Hover/Pressed/Focus no son props** — `:hover`, `:active`, `:focus-visible`. Solo `disabled` es prop. Disabled gana sobre todo (no recibe hover/active/foco).
 - **Focus, tal cual Figma**: Solid y Text → anillo interno de 2px (`inset box-shadow`, `--color-border-focus`); Outline → borde 1px + anillo externo de 2px.
 - **Borde de Outline con `box-shadow: inset`** (no `border`) — recomendación del handoff: en Figma el borde queda fuera de la caja y Outline mide 2px más que el resto; así todas las jerarquías miden 32.8px y se alinean en fila. Verificado en el navegador: Solid y Outline miden 32.8px exactos.
-- **Sin `loading` ni `size="lg"`** — no existen en el componente de Figma (Pendientes de la spec: el componente anterior tenía Loading y este no). No había ningún uso real de ninguno de los dos. `icon-spinner` sigue en `icons.jsx` sin uso.
+- **Extensiones sin frame de Figma (Etapa 2)** — ⚠️ pendiente de validar con diseño: `size` (`'sm'` | `'md'` default | `'lg'`; md es el tamaño de Figma, lg usa los tokens `--spacing-padding-button-*-lg`), `variant="destructive"` (fondo `--color-danger-default`; hover/pressed oscurecen con `color-mix`, porque no hay tokens red-700/800) y `loading` (oculta el contenido sin cambiar el ancho, muestra `Spinner`, deshabilita clicks y pone `aria-busy`; conserva el color de la variante). `IconButton` es la composición recomendada para botones solo-ícono.
 - Texto largo: una sola línea; si el padre limita el ancho, ellipsis en el label y los íconos no se encogen. **Área táctil de 44×44 en pantallas táctiles** (`@media (pointer: coarse)`): un `::after` transparente centrado amplía la zona activa sin cambiar el tamaño visual (32.8px) ni el layout; en un grupo de botones, las zonas activas contiguas pueden solaparse unos px. Transiciones 120ms ease-out (sin tokens de motion en Figma), desactivadas con `prefers-reduced-motion`. `forced-colors`: borde `ButtonText`.
 - **Tokens**: los de Figma (colección Maps/Alias) con el mismo nombre (`--surface-action-*`, `--surface-action-secondary-*`, `--border-action-secondary-*`, `--text-on-action`, `--text-action-secondary-*`, `--spacing-padding-button-x/y`, `--spacing-gap-button`, `--radius-button`, `--size-icon-sm`, `--border-width-focus`, `--font-*-button-label`, `--font-family-base`) — agregados a `tokens.css` como **alias** de los valores existentes (`--color-primary-*`, `--color-action-*`, etc.), no como valores nuevos. Los componentes usan directamente los nombres de Figma (`--color-primary-hover`, `--color-primary-subtle`, etc.).
 
@@ -1265,3 +1326,95 @@ Un folder por módulo de negocio. Cada pantalla real va en `modules/<Módulo>/<P
 1. Si el módulo no tiene carpeta todavía, crear `examples/modules/<Módulo>/`.
 2. Crear `modules/<Módulo>/<Pantalla>/<Pantalla>.jsx`, usando el template correspondiente de `templates/`.
 3. Si hace falta un template que no existe, armarlo primero (ver arriba) — no improvisar el layout dentro de la pantalla — y **declararlo explícitamente** al usuario y en este archivo (ver Regla general, punto 3).
+
+## Etapa 3 — Datos y formularios
+
+**Sin frame de Figma — pendiente de validar con diseño** (todo lo de esta sección). Construido en código, solo con tokens existentes. Demos en la web: Components → *Data grid: expandible, filtros y columnas*, *Form section y Form actions*, *Form field*, *Repeater fields*, *Description list*.
+
+### Extensiones de `DataGrid` (todas opcionales; sin ellas el comportamiento es idéntico)
+| Prop | Qué hace |
+|---|---|
+| `renderExpanded(row)` | Agrega una columna con chevron; al expandir muestra el nodo devuelto bajo la fila (`aria-expanded`). |
+| `filters` | `[{ key, label, options:[{value,label}] }]`: un `Dropdown` por filtro en la barra; compara contra el texto de la celda. Aparece "Limpiar filtros". |
+| `columnsMenu` | Botón "Columnas" con un `Popover` de checkboxes para mostrar/ocultar columnas (siempre queda al menos una). |
+| `rowMenu(row)` | Devuelve items de `Menu`; agrega un botón ⋯ "Más acciones" junto a las acciones de fila. |
+| `columns[].editable` + `onCellEdit(row, key, value)` | Edición en la celda: doble clic o Enter abre un campo; Enter / salir confirma, Esc cancela. Solo texto. |
+| `emptyState` | Nodo (p. ej. `EmptyState`) que reemplaza `emptyMessage`. |
+
+Ya existían: orden, paginación, carga, densidad, encabezado fijo (`maxHeight`), selección y acciones en lote.
+Segunda tanda (cierre de la Etapa 3), también opcional:
+| Prop | Qué hace |
+|---|---|
+| `columns[].fixed` `'left'`\|`'right'` | Columna fija al desplazar horizontalmente (`position: sticky`). Necesita `width` (default 140). Las columnas de selección / expansión quedan fijas a la izquierda y "Acciones" a la derecha si hay fijas de ese lado. |
+| `columns[].resizable` | Redimensionar arrastrando el borde del encabezado o con ← → (foco en el separador, pasos de 16 px; mínimo `minWidth` o 64). El ancho vive en el componente (no se persiste). |
+| `selectionMode="single"` | Con `selectable`: radios, una sola fila seleccionada, sin "seleccionar todo". |
+| `columns[].filterable` (+ `filterOptions`) | Ícono de filtro en el encabezado con un `Dropdown`; las opciones salen de los valores de la columna. Comparte estado con `filters`. |
+| `columns[].editor` | Con `editable` + `onCellEdit`: `'text'` (default) \| `'number'` \| `'date'` \| `'select'` (+ `options`) \| `'checkbox'` (siempre visible, confirma al tocarlo). |
+
+### Componentes nuevos
+| Componente | Carpeta | API | Decisiones sin referencia |
+|---|---|---|---|
+| FormField | `components/FormField/` | `label`, `required`, `helperText`, `error`, `success`, `layout` vertical\|horizontal, `disabled`; `children` nodo o `({id,'aria-describedby','aria-invalid'}) => nodo` | Solo para controles sin label propio (radios, FileUpload, a medida); los campos de `Input/` ya traen label/helper. Asterisco + texto oculto "(obligatorio)". Horizontal pasa a vertical ≤640px. |
+| FormActions | `components/FormActions/` | `children`, `hint`, `align` end\|start, `sticky` | Primaria a la derecha. `sticky` usa `--elevation-1`. |
+| RepeaterFields | `components/RepeaterFields/` | `items` (con `id`), `onChange`, `renderItem(item,i,update)`, `createItem`, `addLabel`, `itemLabel`, `min`, `max`, `reorderable`, `readOnly`, `emptyText` | Controlado. Reordenar con botones subir/bajar (no drag). Para colecciones con muchas columnas seguir usando `ChildGridSection`. |
+| DescriptionList | `components/DescriptionList/` | `items [{label,value,span}]`, `columns` 1–3, `layout` stacked\|inline | `<dl>`; valor vacío muestra "—". Cubre Key-Value, Property List y Metadata de la spec. |
+| TrendIndicator | `components/TrendIndicator/` | `direction` up\|down\|flat, `value`, `sentiment` positive\|negative\|neutral (se deduce de la dirección), `label` | Flecha + texto oculto ("Sube / Baja / Sin cambios") para no depender del color. "Baja + positive" cubre métricas donde bajar es bueno (demoras). |
+| DataCard | `components/DataCard/` | `type` statistic\|kpi\|summary\|information\|comparison, `title`, `description`, `icon`, `value`, `trend`, `progress`+`target` (kpi), `items` (summary), `previous` (comparison), `meta`, `footer`, `action`, `layout` vertical\|horizontal, `selected`, `disabled`, `onClick` | Una sola tarjeta con variantes, no una por módulo. Con `onClick` es un botón (`aria-pressed` si está seleccionada). No reemplaza a `CardMetric` (con frame de Figma, homes de módulo). |
+| Charts | `components/Charts/` | `ChartContainer` (título, descripción, acciones, leyenda, `state` default\|loading\|empty) y `BarChart` (`orientation`, `stacked`, `showLabels`), `LineChart` (`area`, `stacked`, `smooth`), `PieChart` (`donut`, `centerValue/centerLabel`) con `data`, `series`, `formatValue`, `showTable` | SVG propio, sin dependencias. Paleta categórica = `--color-accent-*` por orden. Tooltip con hover y foco; cada barra / punto / porción tiene `aria-label`; `showTable` agrega una tabla oculta con los datos. Escalas "lindas" a partir de 0. No hay zoom, brush ni eje secundario. |
+| ImageUpload | `components/ImageUpload/` | `value` (url), `onChange(file, url)`, `onRemove`, `label`, `helperText`, `error`, `shape` square\|circle, `size`, `accept`, `maxSize` (2 MB), `disabled`, `readOnly` | Una sola imagen con vista previa; valida tipo y tamaño; no sube nada. No recorta ni redimensiona. |
+| AttachmentList | `components/AttachmentList/` | `items` (`id`, `name`, `size`, `type`, `status` uploaded\|uploading\|error, `progress`, `error`), `onPreview`, `onDownload`, `onRemove`, `readOnly`, `emptyText`; exporta `fileKind`, `formatBytes` | Las acciones aparecen solo si hay callback. Ícono por tipo (imagen, PDF, planilla, otro). |
+| DocumentCard | `components/DocumentCard/` | `title`, `description`, `file`, `thumbnail`, `meta`, `status` (nodo), `onOpen`, `actions [{label, icon, onClick}]`, `selected` | Miniatura 64 px o ícono por tipo. |
+| FilePreview | `components/FilePreview/` | `open`, `file {name,type,url,size}`, `onClose`, `onDownload` | Dialog: imagen → `<img>`, PDF → `<iframe>`, el resto avisa que no hay vista previa. Sin zoom ni paginado. |
+| DynamicFields | `components/DynamicFields/` | `fields [{name,type,label,options,required,span,visibleWhen,disabledWhen,validate,...}]`, `values`, `onChange`, `errors`, `columns` 1–3, `readOnly`; exporta `validateFields`, `isVisible` | Tipos text, password, number, date, textarea, select, checkbox. Los campos ocultos no se dibujan ni validan pero conservan su valor. Para formularios fijos usar `Form` + `FormRow`. |
+
+### Extensión de `Form`
+`description` (texto bajo el título), `actions` (nodo a la derecha del título) y `collapsible` + `defaultExpanded` (se puede plegar). Sin esas props es idéntico. Para contenido diferible sigue valiendo `Accordion`; `collapsible` es para formularios largos con secciones igual de centrales.
+
+### Estados `success` y `readOnly` en campos
+`TextField` (y por herencia `NumericField`, `PasswordField`, `MaskedField`), `Textarea` y `Dropdown` aceptan `success` (borde y mensaje de éxito en `helperText`; `error` tiene prioridad) y `readOnly` (fondo apagado, se puede copiar pero no editar; en `Dropdown` no abre la lista). Distinto de `disabled`. Los demás campos (Combobox, MultiSelect, Autocomplete, pickers) todavía no los tienen.
+
+### Cubierto por lo existente (no se creó nada)
+Form Grid / Form Layout = `FormRow` (1–3 columnas); Form Section = `Form`; File Uploader y Drag & Drop = `FileUpload`; Table Pagination = `Pagination` dentro de `DataGrid`; Table Empty/Loading State = `emptyState` / `loading`.
+
+### Todavía no resuelto
+Success / read-only en Combobox, MultiSelect, Autocomplete y pickers; Image Upload con recorte; Charts con zoom / eje secundario; File Preview con zoom y paginado; Dynamic Fields con grupos anidados; persistencia del ancho de columnas del DataGrid.
+
+## Etapa 4 — Filtrado, workflow y organización de contenido
+
+**Sin frame de Figma — pendiente de validar con diseño** (todo lo de esta sección). Construido en código, solo con tokens existentes. Demos en la web: Components → grupos *Filtros y búsqueda*, *Workflow y procesos* y *Organización de contenido*. Todos son genéricos: ninguno conoce un módulo de negocio.
+
+### Filtros y búsqueda
+| Componente | Carpeta | API | Decisiones sin referencia |
+|---|---|---|---|
+| SearchBar | `components/SearchBar/` | `value`/`onChange`, `onSearch`, `suggestions` (strings o `{id,label,description,icon}`), `onSuggestionSelect`, `suggestionsTitle`, `loading`, `size` md\|sm, `disabled` | NO es el `Buscador` de la TopBar (ese va al asistente de IA). ARIA combobox/listbox; ↓ ↑ Enter Esc; borrar con ×. Filtrar las sugerencias lo decide la pantalla. |
+| SearchResults | `components/SearchResults/` | `results [{id,title,description,type,meta,icon,href}]`, `query`, `groupBy="type"`, `onSelect`, `loading`, `emptyState`; exporta `highlight` | Resalta la consulta con `<mark>` (sin distinguir tildes). Ítem = enlace con `href`, botón sin él. Incluye el "Search Result Item". |
+| FilterBar | `components/FilterBar/` | `filters [{key,label,type select\|multiselect\|text\|dateRange,options}]`, `value`, `onChange`, `mode` instant\|manual, `layout` inline\|expanded, `showChips`, `onSave`, `startSlot`; exporta `countActiveFilters`, `describeFilter` | Los chips usan `Chip` removible (= Filter Chip de la spec). Manual: Aplicar solo se habilita si hay cambios. Contador como status accesible. |
+| FilterBuilder | `components/FilterBuilder/` | `fields [{key,label,type text\|number\|date\|select\|boolean,options}]`, `value {match all\|any, rules[{id,field,operator,value}]}`, `onChange`, `onApply`, `onClear`, `maxRules`; exporta `OPERATORS`, `evaluateRules` | Operadores por tipo. Una regla sin valor no filtra (para que una fila recién agregada no vacíe la lista). Sin grupos anidados. |
+| SavedFilters | `components/SavedFilters/` | `filters [{id,name,description}]`, `activeId`, `onSelect(id\|null)`, `onSave(nombre)`, `onDelete`, `canSave`, `maxNameLength` | No persiste nada: la pantalla guarda. Nombre obligatorio y sin repetir. |
+
+### Workflow y procesos
+| Componente | Carpeta | API | Decisiones sin referencia |
+|---|---|---|---|
+| ProcessStatus | `components/ProcessStatus/` | `status` pending\|in-progress\|completed\|rejected\|cancelled, `label`, `showIcon`, `size`; exporta `PROCESS_STATUS` | Ícono + texto + color. Distinto de `Badge` (estado de un registro maestro). Lo usan los demás componentes del grupo. |
+| ProcessTimeline | `components/ProcessTimeline/` | `items [{id,title,description,date,user,status,icon,meta}]`, `orientation` vertical\|horizontal, `showStatus` | Conector verde si el paso anterior está completado; `aria-current="step"` en el paso en curso. No es `Stepper` (navegación de un formulario). |
+| StatusTracker | `components/StatusTracker/` | `stages [{id,label}]`, `current`, `status` in-progress\|completed\|rejected\|cancelled, `showLabels` | Barra segmentada + "Etapa N de M". Las etapas anteriores quedan completas. |
+| WorkflowCard | `components/WorkflowCard/` | `title`, `reference`, `stages`, `current`, `status`, `assignee`, `dueDate`, `overdue`, `meta`, `actions`, `onOpen`, `selected` | Una sola tarjeta para todos los módulos. "Vencido" va en texto, no solo en color. |
+| ActivityLog | `components/ActivityLog/` | `entries [{id,user,description,timestamp ISO,icon,changes[{field,from,to}]}]`, `groupByDay`, `showIcons`, `maxItems`, `emptyText` | Cubre Activity Log y Audit History (con `changes`: "Ver cambios" muestra una tabla Campo / Antes / Después). Distinto de `ActivityList` (feed corto de una home). Más nuevas primero: la pantalla ordena. |
+| TaskAssignment | `components/TaskAssignment/` | `users [{id,name,role,src}]`, `value`, `onChange`, `multiple`, `unassignable`, `label`, `placeholder`, `disabled`, `readOnly` | Popover con buscador y lista. "Quitar responsable" solo en modo simple. |
+| ApprovalFlow | `components/ApprovalFlow/` | `steps [{id,title,mode all\|any,approvers[{id,name,role,status,comment,date}]}]`, `currentUserId`, `onApprove(step,comentario)`, `onReject(step,comentario)`, `readOnly`; exporta `stepStatus` | El estado de cada etapa se DEDUCE de sus aprobadores; la actual es la primera sin completar. Aprobar/Rechazar solo para un aprobador pendiente de la etapa actual; rechazar exige comentario. El componente no cambia estados: la pantalla actualiza `steps`. Incluye Approval Actions. |
+
+### Organización de contenido
+| Componente | Carpeta | API | Decisiones sin referencia |
+|---|---|---|---|
+| SectionHeader | `components/SectionHeader/` | `title`, `description`, `count`, `actions`, `level` 2–4, `size` md\|sm, `divider`, `icon` | `level` es la jerarquía real (h2/h3/h4), `size` el aspecto. No es `PageHeader` ni el título de un `Form`. |
+| CollapsiblePanel | `components/CollapsiblePanel/` | `title`, `summary`, `actions`, `open`/`onOpenChange` o `defaultOpen`, `variant` card\|plain | Liviano, con `summary` visible plegado. Distinto de `Accordion` (secciones de un formulario). El contenido plegado se desmonta. |
+| ExpandableDetail | `components/ExpandableDetail/` | `lines`, `moreLabel`, `lessLabel`, `expanded`/`onToggle` | "Ver más" solo si el contenido realmente no entra (medido con `ResizeObserver`). El texto recortado sigue en el DOM. |
+| CardGroup | `components/CardGroup/` | `title`, `description`, `actions`, `count`, `level`, `minCardWidth`, `columns`, `collapsible`, `defaultCollapsed`, `emptyText` | Grilla `auto-fill` que se adapta; compone `SectionHeader`. |
+| DetailPanel | `components/DetailPanel/` | `title`, `subtitle`, `actions`, `onClose`, `footer`, `height` | En línea (no tapa la pantalla); para overlay usar `Drawer`. Región con nombre. |
+| SplitView | `components/SplitView/` | `primary`, `secondary`, `orientation`, `defaultSize` (%), `min`, `max`, `secondaryOpen`, `height` | Divisor `role="separator"`: arrastre, ←/→ (↑/↓) de a 5 %, Inicio/Fin, Enter colapsa. El tamaño vive en el componente (no se persiste). |
+| MasterDetail | `components/MasterDetail/` | `items [{id,title,subtitle,meta,status}]`, `selectedId`, `onSelect`, `renderDetail`, `emptyDetail`, `listTitle`, `searchable`, `height` | Compone `SplitView` + `SearchBar`. Por debajo de 640 px de ancho propio muestra una sola vista con "Volver a la lista". |
+
+`Accordion` (ya existente) cubre el "Accordion" de la spec; sigue listado en *Estructura de formulario*.
+
+### Todavía no resuelto de la Etapa 4
+Filtros anidados (grupos Y/O dentro de grupos) en `FilterBuilder`; persistencia real de filtros guardados; sugerencias con resaltado en `SearchBar`; reordenar etapas de `ApprovalFlow`; delegación / reasignación de aprobadores; `SplitView` con más de dos paneles y tamaño persistente.

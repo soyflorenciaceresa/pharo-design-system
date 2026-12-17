@@ -16,6 +16,8 @@ export default function Textarea({
   placeholder = 'Placeholder text',
   helperText,
   error = false,
+  success = false,
+  readOnly = false,
   disabled = false,
   rows = 4,
   maxLength,
@@ -36,20 +38,21 @@ export default function Textarea({
       )}
       <textarea
         id={areaId}
-        className={cx(styles.area, error && styles.error)}
+        className={cx(styles.area, error && styles.error, !error && success && styles.success, readOnly && styles.readOnly)}
         value={value}
         onChange={onChange}
         placeholder={placeholder}
         disabled={disabled}
+        readOnly={readOnly || undefined}
         rows={rows}
         maxLength={maxLength}
         aria-invalid={error || undefined}
-        aria-describedby={error && helperText ? helperId : undefined}
+        aria-describedby={(error || success) && helperText ? helperId : undefined}
         {...rest}
       />
-      {(maxLength || (error && helperText)) && (
+      {(maxLength || ((error || success) && helperText)) && (
         <div className={styles.footer}>
-          {error && helperText ? <p id={helperId} className={styles.helperText}>{helperText}</p> : <span />}
+          {(error || success) && helperText ? <p id={helperId} className={cx(styles.helperText, !error && styles.helperSuccess)}>{helperText}</p> : <span />}
           {maxLength && <span className={styles.counter}>{String(value).length} / {maxLength}</span>}
         </div>
       )}

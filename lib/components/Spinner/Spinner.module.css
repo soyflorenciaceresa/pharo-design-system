@@ -1,0 +1,22 @@
+/* Spinner — Sin frame de Figma. Anillo con un cuarto en color de acción. */
+.spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  flex: none;
+  border-radius: var(--radius-full);
+  border-style: solid;
+  border-color: color-mix(in srgb, currentColor 20%, transparent);
+  border-top-color: currentColor;
+  color: var(--spinner-color, var(--color-primary-default));
+  animation: spin 800ms linear infinite;
+}
+.sm { width: 16px; height: 16px; border-width: var(--border-width-thick); }
+.md { width: 24px; height: 24px; border-width: var(--border-width-thick); }
+.lg { width: 40px; height: 40px; border-width: var(--border-width-4); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Sin animación: arco estático (el estado sigue siendo visible y anunciado). */
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}

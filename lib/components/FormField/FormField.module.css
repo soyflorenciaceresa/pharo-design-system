@@ -1,0 +1,13 @@
+.field { display: flex; flex-direction: column; gap: var(--spacing-xs); width: 100%; }
+.horizontal { flex-direction: row; align-items: flex-start; gap: var(--spacing-lg); }
+.horizontal .label { flex: 0 0 200px; padding-top: var(--spacing-sm); }
+.control { display: flex; flex-direction: column; gap: var(--spacing-xs); min-width: 0; flex: 1; }
+.label { font-family: var(--font-family-base); font-size: 14px; font-weight: 500; color: var(--color-text-default); }
+.required { color: var(--color-error-default, var(--color-text-default)); }
+.message { margin: 0; font-family: var(--font-family-base); font-size: 12px; line-height: 1.4; }
+.helper { color: var(--color-text-secondary); }
+.error { color: var(--color-error-on-subtle, var(--color-text-default)); }
+.success { color: var(--color-success-on-subtle, var(--color-text-default)); }
+.disabled { opacity: 0.6; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) { .horizontal { flex-direction: column; gap: var(--spacing-xs); } .horizontal .label { flex: none; padding-top: 0; } }

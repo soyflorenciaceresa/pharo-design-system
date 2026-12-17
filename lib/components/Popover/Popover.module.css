@@ -1,0 +1,18 @@
+/* Popover — Sin frame de Figma. Misma superficie que Dropdown/Combobox (elevación 2). */
+.root { position: relative; display: inline-flex; }
+.panel {
+  position: absolute; z-index: 1000;
+  box-sizing: border-box;
+  min-width: 200px; max-width: 360px;
+  padding: var(--spacing-md);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-default);
+  box-shadow: var(--elevation-2);
+  font-family: var(--font-family-base);
+  color: var(--color-text-default);
+}
+.bottom-start { top: calc(100% + 4px); left: 0; }
+.bottom-end { top: calc(100% + 4px); right: 0; }
+.top-start { bottom: calc(100% + 4px); left: 0; }
+.top-end { bottom: calc(100% + 4px); right: 0; }

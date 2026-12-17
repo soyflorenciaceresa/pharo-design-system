@@ -57,3 +57,53 @@
   line-height: 1.2;
   color: var(--color-danger-default);
 }
+
+/* ── Input Group (prefix / suffix) — sin frame de Figma ── */
+.group {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-default);
+  transition: border-color 0.15s ease;
+}
+.group:focus-within { border-color: var(--color-border-focus); box-shadow: inset 0 0 0 1px var(--color-border-focus); }
+.groupError, .groupError:focus-within { border-color: var(--color-danger-default); }
+.groupError:focus-within { box-shadow: inset 0 0 0 1px var(--color-danger-default); }
+.groupDisabled { background: var(--surface-input-disabled); border-color: var(--border-input-disabled); color: var(--color-text-disabled); cursor: not-allowed; }
+
+.bare {
+  box-sizing: border-box;
+  flex: 1; min-width: 0;
+  padding: var(--spacing-sm) var(--spacing-md-dense);
+  border: 0; outline: none; background: transparent;
+  color: var(--color-text-default);
+  font-family: var(--font-family-base); font-size: 14px; line-height: 1.4;
+}
+.bare::placeholder { color: var(--text-input-placeholder); }
+.bare:disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+
+.addon {
+  display: inline-flex; align-items: center; flex: none;
+  padding: 0 var(--spacing-md-dense);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-base); font-size: 14px;
+  user-select: none;
+}
+.addon:has(button) { padding: 0 var(--spacing-xs); }
+.addon > button {
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  color: var(--color-text-secondary); cursor: pointer;
+}
+.addon > button:hover:not(:disabled) { background: var(--color-surface-selected); color: var(--color-text-default); }
+.addon > button:focus-visible { outline: 2px solid var(--color-accent-sidebar); outline-offset: 1px; }
+.addon > button:disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+
+/* Etapa 3: estados success y readOnly (sin frame de Figma) */
+.input.success, .input.success:focus { border-color: var(--color-success-default); }
+.groupSuccess { border-color: var(--color-success-default); }
+.helperSuccess { color: var(--color-success-on-subtle); }
+.input.readOnly, .input.readOnly:focus { background: var(--color-surface-hover); border-width: 1px; cursor: default; }

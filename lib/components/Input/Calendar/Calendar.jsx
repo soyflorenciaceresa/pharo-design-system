@@ -240,3 +240,6 @@ export default function Calendar({
     </div>
   );
 }
+
+// Helpers de fecha compartidos con DateRangePicker / DateTimePicker (no son API pública del sistema).
+export { MONTHS, WEEKDAYS, toIso, fromIso, format as formatIso, parseText as parseDateText, todayParts };

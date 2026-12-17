@@ -1,0 +1,6 @@
+.status { display: inline-flex; align-items: center; gap: 4px; padding: 2px var(--spacing-sm); border-radius: 999px; font-family: var(--font-family-base); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.sm { font-size: 11px; padding: 1px var(--spacing-xs); }
+.neutral { background: var(--color-surface-hover); color: var(--color-text-secondary); }
+.info { background: var(--color-info-subtle); color: var(--color-info-on-subtle); }
+.success { background: var(--color-success-subtle); color: var(--color-success-on-subtle); }
+.danger { background: var(--color-danger-subtle); color: var(--color-danger-on-subtle); }

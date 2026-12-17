@@ -1,0 +1,31 @@
+/* Menu (dropdown menu) — Sin frame de Figma. */
+.root { position: relative; display: inline-flex; }
+.list {
+  position: absolute; z-index: 1000;
+  box-sizing: border-box; min-width: 180px; margin: 0; padding: var(--spacing-xs); list-style: none;
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-default);
+  box-shadow: var(--elevation-2);
+  font-family: var(--font-family-base);
+  outline: none;
+}
+.bottom-start { top: calc(100% + 4px); left: 0; }
+.bottom-end { top: calc(100% + 4px); right: 0; }
+.top-start { bottom: calc(100% + 4px); left: 0; }
+.top-end { bottom: calc(100% + 4px); right: 0; }
+.sep { margin-top: var(--spacing-xs); padding-top: var(--spacing-xs); border-top: var(--border-width-default) solid var(--color-border-default); }
+.item {
+  display: flex; align-items: center; gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md-dense);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-body);
+  color: var(--color-text-default);
+  cursor: pointer; white-space: nowrap;
+}
+.icon { display: flex; color: var(--color-icon-default); }
+.active { background: var(--color-surface-selected); }
+.destructive { color: var(--color-danger-default); }
+.destructive .icon { color: inherit; }
+.disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+.disabled .icon { color: inherit; }

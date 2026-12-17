@@ -1,0 +1,22 @@
+.root { display: flex; flex-direction: column; gap: var(--spacing-md); font-family: var(--font-family-base); width: 100%; }
+.overall { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); flex-wrap: wrap; }
+.overallLabel { font-size: 16px; font-weight: 600; color: var(--color-text-default); }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.step { display: flex; flex-direction: column; gap: var(--spacing-sm); padding: var(--spacing-md); border: 1px solid var(--color-border-default); border-radius: var(--radius-md); background: var(--color-surface-default); }
+.current { border-color: var(--color-border-focus); box-shadow: 0 0 0 3px var(--color-info-subtle); }
+.stepHead { display: flex; align-items: center; gap: var(--spacing-sm); flex-wrap: wrap; }
+.num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-surface-selected); font-size: 12px; font-weight: 600; color: var(--color-text-default); }
+.completed .num { background: var(--color-success-default); color: var(--color-surface-default); }
+.rejected .num { background: var(--color-danger-default); color: var(--color-surface-default); }
+.stepTitle { font-size: 14px; font-weight: 600; color: var(--color-text-default); }
+.mode { flex: 1; font-size: 12px; color: var(--color-text-secondary); }
+.approvers { list-style: none; margin: 0; padding: 0 0 0 32px; display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.approver { display: flex; align-items: flex-start; gap: var(--spacing-sm); }
+.who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.name { font-size: 14px; color: var(--color-text-default); }
+.role { color: var(--color-text-secondary); }
+.comment { font-size: 12px; color: var(--color-text-secondary); font-style: italic; }
+.res { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.date { font-size: 12px; color: var(--color-text-secondary); }
+.actions { display: flex; flex-direction: column; gap: var(--spacing-sm); padding: var(--spacing-md); border: 1px solid var(--color-border-default); border-radius: var(--radius-md); background: var(--color-surface-hover); }
+.buttons { display: flex; justify-content: flex-end; gap: var(--spacing-sm); }

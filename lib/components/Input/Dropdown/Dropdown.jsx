@@ -29,6 +29,8 @@ export default function Dropdown({
   placeholder = 'Seleccionar...',
   helperText,
   error = false,
+  success = false,
+  readOnly = false,
   disabled = false,
   variant = 'field',
   icon,
@@ -74,7 +76,7 @@ export default function Dropdown({
   }, [open, active]);
 
   function openList() {
-    if (disabled) return;
+    if (disabled || readOnly) return;
     setActive(selectedIndex >= 0 ? selectedIndex : 0);
     setOpen(true);
   }
@@ -87,7 +89,7 @@ export default function Dropdown({
   }
 
   function onKeyDown(e) {
-    if (disabled) return;
+    if (disabled || readOnly) return;
     const last = all.length - 1;
     switch (e.key) {
       case 'ArrowDown':
@@ -152,10 +154,11 @@ export default function Dropdown({
             aria-activedescendant={open && active >= 0 ? `${baseId}-opt-${active}` : undefined}
             aria-labelledby={label && !isCompact ? `${baseId}-label ${baseId}` : undefined}
             aria-invalid={error || undefined}
-            aria-describedby={error && helperText ? helperId : undefined}
-            className={cx(styles.trigger, isCompact ? styles.pill : styles.box, !selected && !isCompact && styles.placeholder, error && styles.error)}
+            aria-describedby={(error || success) && helperText ? helperId : undefined}
+            className={cx(styles.trigger, isCompact ? styles.pill : styles.box, !selected && !isCompact && styles.placeholder, error && styles.error, !error && success && styles.success, readOnly && styles.readOnly)}
             disabled={disabled}
-            onClick={() => (open ? setOpen(false) : openList())}
+            onClick={() => { if (readOnly) return; open ? setOpen(false) : openList(); }}
+            aria-readonly={readOnly || undefined}
             onKeyDown={onKeyDown}
             {...rest}
           >
@@ -186,8 +189,8 @@ export default function Dropdown({
             </FloatingPanel>
           )}
         </div>
-        {error && helperText && !isOther && (
-          <p id={helperId} className={styles.helperText}>{helperText}</p>
+        {(error || success) && helperText && !isOther && (
+          <p id={helperId} className={cx(styles.helperText, !error && styles.helperSuccess)}>{helperText}</p>
         )}
       </div>
       {isOther && (

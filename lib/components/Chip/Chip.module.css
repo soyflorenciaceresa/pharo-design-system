@@ -1,0 +1,41 @@
+/* Chip / Tag — Sin frame de Figma. */
+.chip {
+  display: inline-flex; align-items: center; max-width: 100%;
+  box-sizing: border-box;
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-default);
+  color: var(--color-text-default);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-label);
+  line-height: 1.2;
+}
+.main {
+  all: unset; box-sizing: border-box;
+  display: inline-flex; align-items: center; gap: var(--spacing-xs);
+  min-width: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+.chip:has(.remove) .main { padding-right: var(--spacing-xs); }
+.label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon { display: flex; flex: none; }
+
+.interactive .main { cursor: pointer; }
+.interactive:hover { background: var(--color-surface-hover); }
+.main:focus-visible, .remove:focus-visible { outline: 2px solid var(--color-accent-sidebar); outline-offset: 1px; border-radius: var(--radius-full); }
+
+.selected { background: var(--color-primary-subtle); border-color: var(--color-primary-default); color: var(--color-primary-default); }
+.selected.interactive:hover { background: var(--color-primary-subtle-pressed); }
+
+.remove {
+  all: unset; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; margin-right: var(--spacing-1);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.remove:hover { background: var(--color-surface-selected); color: var(--color-text-default); }
+
+.disabled { background: var(--surface-input-disabled); color: var(--color-text-disabled); border-color: var(--border-input-disabled); }
+.disabled .main, .disabled .remove { cursor: not-allowed; }

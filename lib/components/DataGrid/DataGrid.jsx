@@ -1,8 +1,12 @@
-import { useMemo, useRef, useEffect, useState } from 'react';
+import { useMemo, useRef, useEffect, useState, useId } from 'react';
 import { Icon } from '../../icons/icons.jsx';
 import TextField from '../Input/TextField/TextField.jsx';
 import Button from '../Button/Button.jsx';
 import Pagination from '../Pagination/Pagination.jsx';
+import Dropdown from '../Input/Dropdown/Dropdown.jsx';
+import Popover from '../Popover/Popover.jsx';
+import Menu from '../Menu/Menu.jsx';
+import Checkbox from '../Checkbox/Checkbox.jsx';
 import styles from './DataGrid.module.css';
 
 function cx(...classes) {
@@ -60,10 +64,49 @@ function ActionButton({ icon, label, onClick }) {
   );
 }
 
+// Celda editable. `col.editor`: 'text' (default) | 'number' | 'date' | 'select' (con `col.options`) | 'checkbox'.
+// Texto / número / fecha / select: doble clic (o Enter con foco) abre el editor; Enter o salir del campo confirma, Esc cancela.
+// Checkbox: siempre visible, confirma al tocarlo.
+function EditableCell({ col, value, onCommit }) {
+  const type = col.editor ?? 'text';
+  const label = col.label;
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const shown = type === 'select' ? (col.options ?? []).find((o) => String(o.value) === String(value))?.label ?? value : type === 'checkbox' ? '' : value;
+  if (type === 'checkbox') {
+    return <RowCheckbox checked={Boolean(value)} onChange={(e) => onCommit(e.target.checked)} ariaLabel={`${label}: ${value ? 'sí' : 'no'}`} />;
+  }
+  const start = () => { setDraft(value ?? ''); setEditing(true); };
+  const commit = (v = draft) => {
+    setEditing(false);
+    const next = type === 'number' && v !== '' ? Number(v) : v;
+    if (String(next) !== String(value ?? '')) onCommit(next);
+  };
+  const key = (e) => { if (e.key === 'Enter') commit(); else if (e.key === 'Escape') setEditing(false); };
+  if (editing && type === 'select') {
+    return (
+      <select autoFocus className={styles.cellInput} aria-label={label} value={draft} onChange={(e) => commit(e.target.value)} onBlur={() => setEditing(false)} onKeyDown={(e) => { if (e.key === 'Escape') setEditing(false); }}>
+        {(col.options ?? []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    );
+  }
+  if (editing) {
+    return <input autoFocus type={type === 'number' ? 'number' : type === 'date' ? 'date' : 'text'} className={styles.cellInput} value={draft} aria-label={label} onChange={(e) => setDraft(e.target.value)} onBlur={() => commit()} onKeyDown={key} />;
+  }
+  return (
+    <button type="button" className={styles.cellEdit} onDoubleClick={start} onKeyDown={(e) => { if (e.key === 'Enter') start(); }} title="Doble clic para editar" aria-label={`${label}: ${shown ?? 'vacío'}. Editar`}>
+      <span className={styles.cellText}>{shown}</span>
+    </button>
+  );
+}
+
+function RowRadio({ checked, onChange, ariaLabel, name }) {
+  return <input type="radio" name={name} className={styles.radio} checked={checked} onChange={onChange} aria-label={ariaLabel} />;
+}
+
 const ALIGN_CLASS = { right: 'alignRight', center: 'alignCenter' };
 const DENSITY_CLASS = { compact: 'densityCompact', relaxed: 'densityRelaxed' };
 
-const cellStyle = (col) => (col.width ? { width: col.width, flexShrink: 0 } : col.minWidth ? { minWidth: col.minWidth } : undefined);
 
 // Sin frame de Figma para lo agregado sobre la base (orden, paginación, carga, densidad, encabezado
 // fijo, acciones en lote, alineación, semántica de tabla): ver CLAUDE.md. Todo es opcional y los
@@ -72,6 +115,7 @@ export default function DataGrid({
   columns,
   rows,
   selectable = false,
+  selectionMode = 'multiple',
   onSelectionChange,
   actions,
   bulkActions,
@@ -89,19 +133,79 @@ export default function DataGrid({
   loadingRows = 5,
   density = 'default',
   maxHeight,
+  renderExpanded,
+  columnsMenu = false,
+  filters,
+  emptyState,
+  rowMenu,
+  onCellEdit,
 }) {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(() => new Set());
   const [sort, setSort] = useState(defaultSort ?? null); // { key, direction: 'asc' | 'desc' } | null
   const [page, setPage] = useState(1);
+  const [expanded, setExpanded] = useState(() => new Set());
+  const [hidden, setHidden] = useState(() => new Set());
+  const [colsOpen, setColsOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(null);
+  const [filterValues, setFilterValues] = useState({});
+  const allColumns = columns;
+  columns = useMemo(() => allColumns.filter((c) => !hidden.has(c.key)), [allColumns, hidden]);
+
+  const single = selectable && selectionMode === 'single';
+  const [widths, setWidths] = useState({});
+  const gridId = useId();
+
+  // Ancho efectivo: el arrastrado (resizable) o el `width` de la columna. Las columnas fijas necesitan un ancho (default 140).
+  const widthOf = (col) => widths[col.key] ?? col.width;
+  const hasActions0 = (Array.isArray(actions) && actions.length > 0) || Boolean(rowMenu);
+  const SEL_W = 56, EXP_W = 40, ACT_W = 132;
+  const anyLeft = columns.some((c) => c.fixed === 'left');
+  const anyRight = columns.some((c) => c.fixed === 'right');
+  const offsets = {};
+  {
+    let run = 0;
+    if (anyLeft) { run = (selectable ? SEL_W : 0) + (renderExpanded ? EXP_W : 0); }
+    columns.forEach((c) => { if (c.fixed === 'left') { offsets[c.key] = run; run += widthOf(c) ?? 140; } });
+    run = anyRight && hasActions0 ? ACT_W : 0;
+    [...columns].reverse().forEach((c) => { if (c.fixed === 'right') { offsets[c.key] = run; run += widthOf(c) ?? 140; } });
+  }
+  const colStyle = (col) => {
+    const w = widthOf(col);
+    const base = w ? { width: w, flexShrink: 0 } : col.minWidth ? { minWidth: col.minWidth } : col.fixed ? { width: 140, flexShrink: 0 } : {};
+    if (col.fixed === 'left') return { ...base, left: offsets[col.key] };
+    if (col.fixed === 'right') return { ...base, right: offsets[col.key] };
+    return base;
+  };
+  const fixedClass = (col) => (col.fixed ? cx(styles.fixed, col.fixed === 'left' ? styles.fixedLeft : styles.fixedRight) : undefined);
+  const lead = anyLeft ? styles.fixedLeftLead : undefined;
+  const startResize = (e, col) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = e.currentTarget.parentElement.getBoundingClientRect().width;
+    const min = col.minWidth ?? 64;
+    const move = (ev) => setWidths((p) => ({ ...p, [col.key]: Math.max(min, Math.round(startW + ev.clientX - startX)) }));
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  const keyResize = (e, col) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const w = e.currentTarget.parentElement.getBoundingClientRect().width;
+    setWidths((p) => ({ ...p, [col.key]: Math.max(col.minWidth ?? 64, Math.round(w + (e.key === 'ArrowRight' ? 16 : -16))) }));
+  };
 
   const columnByKey = useMemo(() => Object.fromEntries(columns.map((c) => [c.key, c])), [columns]);
 
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((row) => columns.some((col) => String(cellText(row, col.key) ?? '').toLowerCase().includes(q)));
-  }, [rows, columns, search]);
+    const active = Object.entries(filterValues).filter(([, v]) => v);
+    return rows.filter((row) => {
+      if (!active.every(([key, v]) => String(cellText(row, key) ?? '') === v)) return false;
+      return !q || columns.some((col) => String(cellText(row, col.key) ?? '').toLowerCase().includes(q));
+    });
+  }, [rows, columns, search, filterValues]);
 
   const sortedRows = useMemo(() => {
     const col = sort && columnByKey[sort.key];
@@ -118,7 +222,7 @@ export default function DataGrid({
   // Buscar u ordenar vuelve a la primera página.
   useEffect(() => {
     setPage(1);
-  }, [search, sort]);
+  }, [search, sort, filterValues]);
 
   const allSelected = visibleRows.length > 0 && visibleRows.every((row) => selected.has(row.id));
   const someSelected = !allSelected && visibleRows.some((row) => selected.has(row.id));
@@ -129,6 +233,7 @@ export default function DataGrid({
   }
 
   function toggleRow(id) {
+    if (single) { updateSelection(new Set([id])); return; }
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
     else next.add(id);
@@ -157,9 +262,12 @@ export default function DataGrid({
     onSortChange?.(next);
   }
 
-  const hasActions = Array.isArray(actions) && actions.length > 0;
+  const hasActions = (Array.isArray(actions) && actions.length > 0) || Boolean(rowMenu);
+  const hasFilters = Array.isArray(filters) && filters.length > 0;
+  const filtersActive = Object.values(filterValues).some(Boolean);
+  const toggleExpanded = (id) => setExpanded((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const hasBulk = selectable && Array.isArray(bulkActions) && bulkActions.length > 0 && selected.size > 0;
-  const showToolbar = searchable || Boolean(toolbar) || hasBulk;
+  const showToolbar = searchable || Boolean(toolbar) || hasBulk || hasFilters || columnsMenu;
   const labelOf = (row) => {
     const text = rowLabel ? rowLabel(row) : cellText(row, columns[0]?.key);
     return `Seleccionar ${text ?? `fila ${row.id}`}`;
@@ -198,7 +306,24 @@ export default function DataGrid({
               </div>
             ) : (
               <>
-                {toolbar && <div className={styles.toolbarSlot}>{toolbar}</div>}
+                {(toolbar || hasFilters) && (
+                  <div className={styles.toolbarSlot}>
+                    {toolbar}
+                    {hasFilters && filters.map((f) => (
+                      <div key={f.key} className={styles.filter}>
+                        <Dropdown
+                          placeholder={f.label}
+                          aria-label={`Filtrar por ${f.label}`}
+                          options={[{ value: '', label: `${f.label}: todos` }, ...f.options]}
+                          value={filterValues[f.key] ?? ''}
+                          onChange={(e) => setFilterValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
+                        />
+                      </div>
+                    ))}
+                    {filtersActive && <Button variant="tertiary" onClick={() => setFilterValues({})}>Limpiar filtros</Button>}
+                  </div>
+                )}
+                {(searchable || columnsMenu) && <div className={styles.toolbarRight}>
                 {searchable && (
                   <TextField
                     className={styles.search}
@@ -209,6 +334,28 @@ export default function DataGrid({
                     aria-label={searchPlaceholder}
                   />
                 )}
+                {columnsMenu && (
+                  <Popover
+                    open={colsOpen}
+                    onOpenChange={setColsOpen}
+                    placement="bottom-end"
+                    label="Columnas visibles"
+                    trigger={(p) => <Button variant="secondary" iconStart="bi-grid-3x3-gap" {...p}>Columnas</Button>}
+                  >
+                    <div className={styles.colsList}>
+                      {allColumns.map((c) => (
+                        <Checkbox
+                          key={c.key}
+                          label={c.label}
+                          checked={!hidden.has(c.key)}
+                          disabled={!hidden.has(c.key) && columns.length === 1}
+                          onChange={() => setHidden((prev) => { const n = new Set(prev); if (n.has(c.key)) n.delete(c.key); else n.add(c.key); return n; })}
+                        />
+                      ))}
+                    </div>
+                  </Popover>
+                )}
+                </div>}
               </>
             )}
           </div>
@@ -218,10 +365,11 @@ export default function DataGrid({
           <div className={styles.table} role="table" aria-label={ariaLabel} aria-busy={loading || undefined}>
             <div className={cx(styles.headerRow, maxHeight && styles.headerSticky)} role="row">
               {selectable && (
-                <div className={cx(styles.cell, styles.checkboxCell)} role="columnheader">
-                  <RowCheckbox checked={allSelected} indeterminate={someSelected} onChange={toggleAll} ariaLabel="Seleccionar todo" />
+                <div className={cx(styles.cell, styles.checkboxCell, anyLeft && styles.fixed, lead)} style={anyLeft ? { left: 0 } : undefined} role="columnheader">
+                  {single ? <span className={styles.srOnly}>Seleccionar</span> : <RowCheckbox checked={allSelected} indeterminate={someSelected} onChange={toggleAll} ariaLabel="Seleccionar todo" />}
                 </div>
               )}
+              {renderExpanded && <div className={cx(styles.cell, styles.expandCell, anyLeft && styles.fixed, lead)} style={anyLeft ? { left: selectable ? SEL_W : 0 } : undefined} role="columnheader"><span className={styles.srOnly}>Expandir</span></div>}
               {columns.map((col) => {
                 const direction = sort?.key === col.key ? sort.direction : null;
                 return (
@@ -229,8 +377,8 @@ export default function DataGrid({
                     key={col.key}
                     role="columnheader"
                     aria-sort={col.sortable ? (direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none') : undefined}
-                    className={cx(styles.cell, styles.headerCell, !col.width && styles.cellFlex, styles[ALIGN_CLASS[col.align]])}
-                    style={cellStyle(col)}
+                    className={cx(styles.cell, styles.headerCell, !widthOf(col) && !col.fixed && styles.cellFlex, styles[ALIGN_CLASS[col.align]], fixedClass(col), col.resizable && styles.resizable, col.filterable && styles.hasFilter)}
+                    style={colStyle(col)}
                   >
                     {col.sortable ? (
                       <button type="button" className={styles.sortButton} onClick={() => toggleSort(col.key)}>
@@ -245,11 +393,44 @@ export default function DataGrid({
                     ) : (
                       col.label
                     )}
+                    {col.filterable && (
+                      <Popover
+                        open={filterOpen === col.key}
+                        onOpenChange={(o) => setFilterOpen(o ? col.key : null)}
+                        label={`Filtrar ${col.label}`}
+                        trigger={(p) => (
+                          <button type="button" className={cx(styles.headerFilter, filterValues[col.key] && styles.headerFilterOn)} aria-label={`Filtrar por ${col.label}`} title={`Filtrar por ${col.label}`} {...p}>
+                            <Icon name={filterValues[col.key] ? 'bi-funnel-fill' : 'bi-funnel'} size={14} />
+                          </button>
+                        )}
+                      >
+                        <div className={styles.filterPanel}>
+                          <Dropdown
+                            placeholder={col.label}
+                            aria-label={`Valor de ${col.label}`}
+                            options={[{ value: '', label: 'Todos' }, ...(col.filterOptions ?? [...new Set(rows.map((r) => String(cellText(r, col.key) ?? '')).filter(Boolean))].sort().map((v) => ({ value: v, label: v })))]}
+                            value={filterValues[col.key] ?? ''}
+                            onChange={(e) => { setFilterValues((prev) => ({ ...prev, [col.key]: e.target.value })); setFilterOpen(null); }}
+                          />
+                        </div>
+                      </Popover>
+                    )}
+                    {col.resizable && (
+                      <span
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-label={`Ancho de ${col.label}`}
+                        tabIndex={0}
+                        className={styles.resizeHandle}
+                        onPointerDown={(e) => startResize(e, col)}
+                        onKeyDown={(e) => keyResize(e, col)}
+                      />
+                    )}
                   </div>
                 );
               })}
               {hasActions && (
-                <div className={cx(styles.cell, styles.headerCell, styles.actionsCell)} role="columnheader">Acciones</div>
+                <div className={cx(styles.cell, styles.headerCell, styles.actionsCell, anyRight && styles.fixed, anyRight && styles.fixedRight)} style={anyRight ? { right: 0 } : undefined} role="columnheader">Acciones</div>
               )}
             </div>
 
@@ -259,8 +440,9 @@ export default function DataGrid({
                   {selectable && (
                     <div className={cx(styles.cell, styles.checkboxCell)} role="cell"><span className={cx(styles.skeleton, styles.skeletonBox)} /></div>
                   )}
+                  {renderExpanded && <div className={cx(styles.cell, styles.expandCell)} role="cell" />}
                   {columns.map((col) => (
-                    <div key={col.key} role="cell" className={cx(styles.cell, !col.width && styles.cellFlex, styles[ALIGN_CLASS[col.align]])} style={cellStyle(col)}>
+                    <div key={col.key} role="cell" className={cx(styles.cell, !widthOf(col) && !col.fixed && styles.cellFlex, styles[ALIGN_CLASS[col.align]], fixedClass(col))} style={colStyle(col)}>
                       <span className={styles.skeleton} />
                     </div>
                   ))}
@@ -273,27 +455,38 @@ export default function DataGrid({
             {!loading &&
               visibleRows.map((row) => {
                 const isSelected = selected.has(row.id);
+                const isOpen = expanded.has(row.id);
                 return (
-                  <div key={row.id} role="row" aria-selected={selectable ? isSelected : undefined} className={cx(styles.row, isSelected && styles.rowSelected)}>
+                  <div key={row.id} className={styles.rowGroup}>
+                  <div role="row" aria-selected={selectable ? isSelected : undefined} aria-expanded={renderExpanded ? isOpen : undefined} className={cx(styles.row, isSelected && styles.rowSelected, isOpen && styles.rowOpen)}>
                     {selectable && (
-                      <div className={cx(styles.cell, styles.checkboxCell)} role="cell">
-                        <RowCheckbox checked={isSelected} onChange={() => toggleRow(row.id)} ariaLabel={labelOf(row)} />
+                      <div className={cx(styles.cell, styles.checkboxCell, anyLeft && styles.fixed, lead)} style={anyLeft ? { left: 0 } : undefined} role="cell">
+                        {single ? <RowRadio name={gridId} checked={isSelected} onChange={() => toggleRow(row.id)} ariaLabel={labelOf(row)} /> : <RowCheckbox checked={isSelected} onChange={() => toggleRow(row.id)} ariaLabel={labelOf(row)} />}
+                      </div>
+                    )}
+                    {renderExpanded && (
+                      <div className={cx(styles.cell, styles.expandCell, anyLeft && styles.fixed, lead)} style={anyLeft ? { left: selectable ? SEL_W : 0 } : undefined} role="cell">
+                        <button type="button" className={styles.actionButton} onClick={() => toggleExpanded(row.id)} aria-expanded={isOpen} aria-label={`${isOpen ? 'Contraer' : 'Expandir'} ${rowLabel ? rowLabel(row) : `fila ${row.id}`}`}>
+                          <Icon name={isOpen ? 'bi-chevron-up' : 'bi-chevron-down'} size={16} />
+                        </button>
                       </div>
                     )}
                     {columns.map((col) => (
                       <div
                         key={col.key}
                         role="cell"
-                        className={cx(styles.cell, !col.width && styles.cellFlex, styles[ALIGN_CLASS[col.align]])}
-                        style={cellStyle(col)}
+                        className={cx(styles.cell, !widthOf(col) && !col.fixed && styles.cellFlex, styles[ALIGN_CLASS[col.align]], fixedClass(col))}
+                        style={colStyle(col)}
                       >
-                        {col.render ? col.render(row) : <span className={styles.cellText}>{row[col.key]}</span>}
+                        {col.render ? col.render(row) : col.editable && onCellEdit ? (
+                          <EditableCell col={col} value={row[col.key]} onCommit={(v) => onCellEdit(row, col.key, v)} />
+                        ) : <span className={styles.cellText}>{row[col.key]}</span>}
                       </div>
                     ))}
                     {hasActions && (
-                      <div className={cx(styles.cell, styles.actionsCell)} role="cell">
+                      <div className={cx(styles.cell, styles.actionsCell, anyRight && styles.fixed, anyRight && styles.fixedRight)} style={anyRight ? { right: 0 } : undefined} role="cell">
                         <div className={styles.actionsGroup}>
-                          {actions.map((action) => (
+                          {(actions ?? []).map((action) => (
                             <ActionButton
                               key={action.key ?? action.label}
                               icon={action.icon}
@@ -301,16 +494,30 @@ export default function DataGrid({
                               onClick={() => action.onClick(row)}
                             />
                           ))}
+                          {rowMenu && (
+                            <Menu
+                              placement="bottom-end"
+                              aria-label="Más acciones"
+                              items={rowMenu(row)}
+                              trigger={(p) => (
+                                <button type="button" className={styles.actionButton} aria-label="Más acciones" title="Más acciones" {...p}>
+                                  <Icon name="bi-three-dots" size={16} />
+                                </button>
+                              )}
+                            />
+                          )}
                         </div>
                       </div>
                     )}
+                  </div>
+                  {renderExpanded && isOpen && <div className={styles.expandedPanel} role="region" aria-label="Detalle de la fila">{renderExpanded(row)}</div>}
                   </div>
                 );
               })}
           </div>
         </div>
 
-        {!loading && sortedRows.length === 0 && <div className={styles.empty}>{emptyMessage}</div>}
+        {!loading && sortedRows.length === 0 && (emptyState ? <div className={styles.emptySlot}>{emptyState}</div> : <div className={styles.empty}>{emptyMessage}</div>)}
 
         {search.trim() && !loading && (
           <span className={styles.srOnly} role="status">

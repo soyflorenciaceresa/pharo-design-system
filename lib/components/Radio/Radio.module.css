@@ -1,0 +1,47 @@
+/* Radio — Sin frame de Figma. Mismo patrón de estados que Checkbox. */
+.group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.legend {
+  padding: 0;
+  margin-bottom: var(--spacing-sm);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+.options { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.horizontal { flex-direction: row; flex-wrap: wrap; gap: var(--spacing-md); }
+
+.wrap { display: inline-flex; align-items: center; gap: var(--spacing-sm); cursor: pointer; }
+.control { position: relative; display: inline-flex; width: 20px; height: 20px; flex-shrink: 0; }
+.control input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.visual {
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background: var(--surface-input-default);
+}
+.visual::after {
+  content: '';
+  width: 8px; height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  transform: scale(0);
+  transition: transform 120ms ease-out;
+}
+.control input:checked + .visual { background: var(--color-primary-default); border-color: var(--color-primary-default); }
+.control input:checked + .visual::after { transform: scale(1); }
+.control input:focus-visible + .visual { outline: 2px solid var(--color-accent-sidebar); outline-offset: 2px; }
+.wrap:hover .control input:not(:disabled):not(:checked) + .visual { border-color: var(--color-primary-default); }
+
+.label { font-family: var(--font-family-base); font-size: 14px; line-height: 1.4; color: var(--color-text-default); }
+
+.disabled { cursor: not-allowed; }
+.disabled .visual { background: var(--surface-input-disabled); border-color: var(--border-input-disabled); }
+.disabled .control input:checked + .visual::after { background: var(--color-text-disabled); }
+.disabled .control input:checked + .visual { background: var(--surface-input-disabled); border-color: var(--border-input-disabled); }
+.disabled .label { color: var(--color-text-disabled); }
+
+.error { display: block; margin-top: var(--spacing-xs); font-size: var(--font-size-label); color: var(--color-danger-default); }
+@media (prefers-reduced-motion: reduce) { .visual::after { transition: none; } }

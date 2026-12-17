@@ -1,0 +1,7 @@
+/* DateTimePicker — Sin frame de Figma. */
+.set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.legend { padding: 0; margin-bottom: var(--spacing-xs); font-family: var(--font-family-base); font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--color-text-default); }
+.row { display: flex; gap: var(--spacing-sm); }
+.row > * { flex: 1 1 0; min-width: 0; }
+.time { flex: 0 0 132px; }
+.helper { margin: var(--spacing-xs) 0 0; font-family: var(--font-family-base); font-size: 12px; font-weight: 500; color: var(--color-danger-default); }

@@ -1,0 +1,11 @@
+/* Button Group — Sin frame de Figma. */
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-sm); }
+.end { justify-content: flex-end; }
+
+/* Attached: los botones se tocan; el borde compartido se solapa 1px. */
+.attached { flex-wrap: nowrap; gap: 0; }
+.attached > * { border-radius: 0; }
+.attached > * + * { margin-left: -1px; }
+.attached > :first-child { border-top-left-radius: var(--radius-button); border-bottom-left-radius: var(--radius-button); }
+.attached > :last-child { border-top-right-radius: var(--radius-button); border-bottom-right-radius: var(--radius-button); }
+.attached > :hover, .attached > :focus-visible { position: relative; z-index: 1; }

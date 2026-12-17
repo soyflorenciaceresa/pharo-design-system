@@ -1,0 +1,6 @@
+.trend { display: inline-flex; align-items: center; gap: 2px; font-family: var(--font-family-base); font-size: 12px; font-weight: 500; padding: 2px var(--spacing-xs) 2px 2px; border-radius: var(--radius-sm); }
+.positive { color: var(--color-success-on-subtle); background: var(--color-success-subtle); }
+.negative { color: var(--color-danger-on-subtle); background: var(--color-danger-subtle); }
+.neutral { color: var(--color-text-secondary); background: var(--color-surface-hover); }
+.label { margin-left: 4px; font-weight: 400; color: var(--color-text-secondary); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

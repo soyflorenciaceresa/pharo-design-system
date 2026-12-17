@@ -1,4 +1,4 @@
-/* Button — Figma 591:1937 (spec 595:17, handoff 605:91). Tamaño único (md). */
+/* Button — Figma 591:1937 (spec 595:17, handoff 605:91). md = tamaño de Figma; sm/lg, destructive y loading son extensiones sin frame de Figma. */
 .btn {
   all: unset;
   box-sizing: border-box;
@@ -102,3 +102,34 @@
 @media (forced-colors: active) {
   .btn { border: 1px solid ButtonText; }
 }
+
+/* ── Tamaños (md = default de Figma) ── */
+.sm {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-label);
+}
+.lg {
+  gap: var(--spacing-gap-button-lg);
+  padding: var(--spacing-padding-button-y-lg) var(--spacing-padding-button-x-lg);
+  font-size: var(--font-size-button-label-lg);
+}
+.iconOnly.sm { padding: var(--spacing-xs); }
+.iconOnly.lg { padding: var(--spacing-padding-button-y-lg); }
+
+/* ── Destructive — acción irreversible (eliminar, rechazar). Hover/pressed oscurecen el rojo base:
+   no hay tokens red-700/800 todavía, se resuelve con color-mix. ── */
+.destructive { background: var(--color-danger-default); color: var(--text-on-action); }
+.destructive:hover { background: color-mix(in srgb, var(--color-danger-default) 88%, black); }
+.destructive:active { background: color-mix(in srgb, var(--color-danger-default) 76%, black); }
+.destructive:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-border-focus); }
+.destructive:disabled { background: var(--surface-action-disabled); box-shadow: none; }
+
+/* ── Loading — el contenido se oculta pero conserva su espacio; el spinner va centrado encima. ── */
+.loading { cursor: progress; color: transparent; }
+.hidden { display: inherit; align-items: inherit; gap: inherit; visibility: hidden; }
+.spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.primary.loading, .destructive.loading { --spinner-color: var(--text-on-action); }
+/* Loading no es disabled visual: conserva el color de la variante. */
+.primary.loading:disabled { background: var(--surface-action-default); }
+.destructive.loading:disabled { background: var(--color-danger-default); }
+.secondary.loading:disabled { background: var(--surface-action-secondary-default); box-shadow: inset 0 0 0 var(--border-action-secondary-width) var(--border-action-secondary-default); }

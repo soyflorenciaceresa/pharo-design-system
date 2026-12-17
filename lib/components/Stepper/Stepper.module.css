@@ -1,0 +1,25 @@
+/* Stepper — Sin frame de Figma. */
+.list { display: flex; gap: var(--spacing-md); margin: 0; padding: 0; list-style: none; font-family: var(--font-family-base); }
+.vertical { flex-direction: column; }
+.step { position: relative; display: flex; align-items: flex-start; gap: var(--spacing-sm); flex: 1; min-width: 0; }
+.vertical .step { flex: none; }
+.marker {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 24px; height: 24px; box-sizing: border-box;
+  border-radius: var(--radius-full);
+  border: var(--border-width-default) solid var(--color-border-default);
+  background: var(--color-surface-default);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label); font-weight: var(--font-weight-semibold);
+}
+.text { display: flex; flex-direction: column; min-width: 0; }
+.label { font-size: var(--font-size-body); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
+.desc { font-size: var(--font-size-label); color: var(--color-text-secondary); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.current .marker { background: var(--color-primary-default); border-color: var(--color-primary-default); color: var(--color-white); }
+.current .label { color: var(--color-text-default); }
+.complete .marker { background: var(--color-primary-subtle); border-color: var(--color-primary-default); color: var(--color-primary-default); }
+.complete .label { color: var(--color-text-default); }
+.error .marker { background: var(--color-danger-default); border-color: var(--color-danger-default); color: var(--color-white); }
+.error .label { color: var(--color-danger-default); }

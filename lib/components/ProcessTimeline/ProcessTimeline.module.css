@@ -1,0 +1,32 @@
+.list { list-style: none; margin: 0; padding: 0; font-family: var(--font-family-base); --tl-color: var(--color-border-default); }
+.item { display: flex; position: relative; }
+.rail { display: flex; align-items: center; flex-shrink: 0; }
+.marker { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-secondary); flex-shrink: 0; z-index: 1; }
+.connector { background: var(--color-border-default); }
+.done { background: var(--color-success-default); }
+.content { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.head { display: flex; align-items: center; gap: var(--spacing-sm); flex-wrap: wrap; }
+.title { font-size: 14px; font-weight: 600; color: var(--color-text-default); }
+.sub { font-size: 12px; color: var(--color-text-secondary); }
+.desc { margin: var(--spacing-xs) 0 0; font-size: 14px; color: var(--color-text-secondary); }
+
+.s_completed .marker { background: var(--color-success-default); border-color: var(--color-success-default); color: var(--color-surface-default); }
+.s_in_progress .marker { border-color: var(--color-border-focus); color: var(--color-border-focus); box-shadow: 0 0 0 4px var(--color-info-subtle); }
+.s_rejected .marker { background: var(--color-danger-default); border-color: var(--color-danger-default); color: var(--color-surface-default); }
+.s_cancelled .marker { border-style: dashed; }
+
+/* Vertical: riel a la izquierda, conectores en columna */
+.vertical .item { gap: var(--spacing-md); padding-bottom: var(--spacing-lg); }
+.vertical .item:last-child { padding-bottom: 0; }
+.vertical .rail { flex-direction: column; align-self: stretch; }
+.vertical .before { display: none; }
+.vertical .after { position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; }
+
+/* Horizontal: pasos en fila, conectores a los lados del marcador */
+.horizontal { display: flex; align-items: flex-start; overflow-x: auto; }
+.horizontal .item { flex: 1 0 160px; flex-direction: column; gap: var(--spacing-sm); }
+.horizontal .rail { width: 100%; }
+.horizontal .connector { flex: 1; height: 2px; }
+.horizontal .item:first-child .rail { padding-left: 0; }
+.horizontal .item:first-child .before, .horizontal .item:last-child .after { display: none; }
+.horizontal .content { padding-right: var(--spacing-md); }

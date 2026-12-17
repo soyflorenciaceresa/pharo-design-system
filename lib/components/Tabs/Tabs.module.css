@@ -55,3 +55,22 @@
   width: 100%;
   background: var(--color-border-default);
 }
+
+/* ── Extensiones sin frame de Figma ── */
+.tab:disabled { cursor: not-allowed; }
+.tab:disabled .label { color: var(--color-text-disabled); }
+
+/* Boxed: pestañas como segmentos sobre un fondo gris; sin línea ni indicador. */
+.boxed .row { gap: var(--spacing-1); width: auto; padding: var(--spacing-1); border-radius: var(--radius-md); background: var(--color-surface-selected); }
+.boxed .tab { flex-direction: row; padding: var(--spacing-xs) var(--spacing-md-dense); border-radius: var(--radius-sm); }
+.boxed .tab.active { background: var(--color-surface-default); box-shadow: var(--elevation-1); }
+.boxed .indicator, .boxed .border { display: none; }
+
+/* Vertical: lista a la izquierda; el indicador pasa a ser una barra de 2px sobre el borde derecho. */
+.vertical { flex-direction: row; width: auto; }
+.vertical .row { flex-direction: column; gap: var(--spacing-xs); width: auto; }
+.vertical .tab { flex-direction: row-reverse; justify-content: space-between; align-items: stretch; gap: var(--spacing-sm); }
+.vertical .label { padding: var(--spacing-xs) 0; }
+.vertical .indicator { width: 2px; height: auto; }
+.vertical .border { width: 1px; height: auto; align-self: stretch; order: -1; display: none; }
+.vertical.boxed .tab { flex-direction: row; }

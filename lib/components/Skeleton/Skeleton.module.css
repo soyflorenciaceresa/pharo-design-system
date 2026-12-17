@@ -1,0 +1,8 @@
+/* Skeleton — Sin frame de Figma. */
+.skeleton { display: block; background: var(--color-surface-selected); animation: pulse 1.4s ease-in-out infinite; }
+.text { height: 1em; border-radius: var(--radius-sm); }
+.rect { min-height: 16px; border-radius: var(--radius-md); }
+.circle { border-radius: var(--radius-full); aspect-ratio: 1; }
+.lines { display: flex; flex-direction: column; gap: var(--spacing-sm); width: 100%; }
+@keyframes pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }

@@ -73,3 +73,8 @@
   line-height: 1.2;
   color: var(--color-text-secondary);
 }
+
+/* Etapa 3: success y readOnly (sin frame de Figma) */
+.area.success, .area.success:focus { border-color: var(--color-success-default); }
+.helperSuccess { color: var(--color-success-on-subtle); }
+.area.readOnly, .area.readOnly:focus { background: var(--color-surface-hover); border-width: 1px; resize: none; }

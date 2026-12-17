@@ -1,0 +1,7 @@
+/* UserProfileMenu — Sin frame de Figma. */
+.trigger { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-xs); border-radius: var(--radius-md); cursor: pointer; font-family: var(--font-family-base); }
+.trigger:hover { background: var(--color-surface-hover); }
+.trigger:focus-visible { outline: 2px solid var(--color-accent-sidebar); outline-offset: 1px; }
+.text { display: flex; flex-direction: column; text-align: left; min-width: 0; }
+.name { font-size: var(--font-size-body); font-weight: var(--font-weight-medium); color: var(--color-text-default); }
+.email { font-size: var(--font-size-label); color: var(--color-text-secondary); }

@@ -1,0 +1,16 @@
+/* Progress — Sin frame de Figma. */
+.root { display: flex; flex-direction: column; gap: var(--spacing-xs); width: 100%; font-family: var(--font-family-base); }
+.head { display: flex; justify-content: space-between; font-size: var(--font-size-label); }
+.label { color: var(--color-text-default); font-weight: var(--font-weight-medium); }
+.value { color: var(--color-text-secondary); }
+.track { height: 8px; border-radius: var(--radius-full); background: var(--color-surface-selected); overflow: hidden; }
+.bar { height: 100%; border-radius: var(--radius-full); transition: width 200ms ease-out; }
+.default { background: var(--color-primary-default); }
+.success { background: var(--color-success-default); }
+.danger { background: var(--color-danger-default); }
+.indeterminate { width: 40%; animation: slide 1.2s ease-in-out infinite; }
+@keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .bar { transition: none; }
+  .indeterminate { animation: none; width: 100%; opacity: 0.5; }
+}

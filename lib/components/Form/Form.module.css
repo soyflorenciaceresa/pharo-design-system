@@ -48,3 +48,9 @@
   width: 100%;
   padding: 0 var(--spacing-lg);
 }
+
+/* Etapa 3: description / actions / collapsible */
+.description { margin: calc(-1 * var(--spacing-md)) 0 0; padding: 0 var(--spacing-lg); font-family: var(--font-family-base); font-size: 14px; color: var(--color-text-secondary); }
+.actions { display: flex; align-items: center; gap: var(--spacing-sm); flex-shrink: 0; }
+.toggle { all: unset; box-sizing: border-box; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); cursor: pointer; color: var(--color-text-secondary); border-radius: var(--radius-sm); }
+.toggle:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }

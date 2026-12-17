@@ -1,0 +1,7 @@
+/* DateRangePicker — Sin frame de Figma. Reusa la grilla y los días de Calendar. */
+.readonly { cursor: pointer; }
+.band { background: var(--color-primary-subtle); }
+.bandStart { border-top-left-radius: var(--radius-full); border-bottom-left-radius: var(--radius-full); }
+.bandEnd { border-top-right-radius: var(--radius-full); border-bottom-right-radius: var(--radius-full); }
+.band button[data-inrange='true'] { background: transparent; }
+.hint { margin: var(--spacing-sm) 0 0; text-align: center; font-family: var(--font-family-base); font-size: 12px; color: var(--color-text-secondary); }

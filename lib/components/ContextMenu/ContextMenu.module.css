@@ -1,0 +1,2 @@
+/* ContextMenu — Sin frame de Figma. Reusa los estilos de Menu; solo cambia el posicionamiento. */
+.floating { position: fixed; z-index: 300; }

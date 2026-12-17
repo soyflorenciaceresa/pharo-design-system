@@ -1,0 +1,32 @@
+/* Segmented Control — Sin frame de Figma. */
+.root {
+  display: inline-flex;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-selected);
+}
+.full { display: flex; }
+.full .segment { flex: 1; }
+.segment { position: relative; display: flex; cursor: pointer; }
+.segment input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.face {
+  flex: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-md-dense);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.icon { display: flex; }
+.segment:hover input:not(:checked):not(:disabled) + .face { color: var(--color-text-default); }
+.segment input:checked + .face { background: var(--color-surface-default); color: var(--color-text-default); box-shadow: var(--elevation-1); }
+.segment input:focus-visible + .face { outline: 2px solid var(--color-accent-sidebar); outline-offset: 1px; }
+.disabled { cursor: not-allowed; }
+.disabled .face { color: var(--color-text-disabled); }
+@media (prefers-reduced-motion: reduce) { .face { transition: none; } }
+@media (forced-colors: active) { .segment input:checked + .face { outline: 2px solid Highlight; } }

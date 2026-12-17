@@ -12,6 +12,10 @@ import FormPage from './sections/components/FormPage.jsx';
 import CheckboxListPage from './sections/components/CheckboxListPage.jsx';
 import DataGridPage from './sections/components/DataGridPage.jsx';
 import ToggleButtonPage from './sections/components/ToggleButtonPage.jsx';
+import ComponentDemos from './sections/components/ComponentDemos.jsx';
+
+// Cada componente de la Etapa 2 tiene su página de demo (mismo archivo, filtrado por clave).
+const demoPage = (only) => function DemoPage() { return <ComponentDemos only={only} />; };
 import { ConversationListPage, MessagePage, ResultCardPage, SuggestionCardPage, InputPage } from './sections/components/chatbot/ChatPiecePage.jsx';
 import TopBarPage from './sections/components/TopBarPage.jsx';
 import SidebarPage from './sections/components/SidebarPage.jsx';
@@ -79,6 +83,7 @@ const SECTIONS = [
       { id: 'foundations/motion', label: 'Motion', description: 'Principios de movimiento y transición de las interacciones.', Component: Motion },
       { id: 'foundations/writing', label: 'Writing', description: 'Principios de comunicación y pautas de redacción.', Component: Writing },
       { id: 'foundations/layout', label: 'Layout', description: 'Criterios de organización y distribución del contenido.', Component: Layout },
+      { id: 'foundations/elevation', label: 'Elevation', description: 'Niveles de sombra para superficies elevadas y overlays.', Component: demoPage('elevation') },
       { id: 'foundations/accessibility', label: 'Accesibilidad', description: 'Criterios para crear interfaces inclusivas y utilizables.', Component: Accessibility },
     ],
   },
@@ -94,26 +99,178 @@ const SECTIONS = [
     id: 'components',
     label: 'Components',
     Component: Components,
+    // Agrupados por función (el Sidebar admite 3 niveles: sección > grupo > página), así que las páginas hijas de un
+    // componente (Button: Primary, Alert: Inline…) van como ítems del mismo grupo con prefijo, no anidadas. El orden es el declarado.
     children: [
       { id: 'components/overview', label: 'Overview', Component: ComponentsOverview },
       {
-        id: 'components/button',
-        label: 'Button',
+        id: 'components/g-acciones',
+        label: 'Acciones',
         children: [
-          { id: 'components/button/overview', label: 'Overview', Component: ButtonDoc },
-          { id: 'components/button/primary', label: 'Primary', Component: PrimaryButton },
-          { id: 'components/button/secondary', label: 'Secondary', Component: SecondaryButton },
-          { id: 'components/button/tertiary', label: 'Tertiary', Component: TertiaryButton },
+          { id: 'components/button/overview', label: 'Button', Component: ButtonDoc },
+          { id: 'components/button/primary', label: 'Button: Primary', Component: PrimaryButton },
+          { id: 'components/button/secondary', label: 'Button: Secondary', Component: SecondaryButton },
+          { id: 'components/button/tertiary', label: 'Button: Tertiary', Component: TertiaryButton },
+          { id: 'components/button/extensions', label: 'Button: Sizes, destructive & loading', Component: demoPage('button-ext') },
+          { id: 'components/icon-button', label: 'Icon button', Component: demoPage('icon-button') },
+          { id: 'components/button-group', label: 'Button group', Component: demoPage('button-group') },
+          { id: 'components/toggle-button', label: 'Toggle button', Component: ToggleButtonPage },
         ],
       },
-      { id: 'components/badge', label: 'Badge', Component: BadgePage },
-      { id: 'components/activity-item', label: 'Activity item', Component: ActivityItemPage },
-      { id: 'components/accordion', label: 'Accordion', Component: AccordionPage },
-      { id: 'components/tabs', label: 'Tabs', Component: TabsPage },
-      { id: 'components/form', label: 'Form', Component: FormPage },
-      { id: 'components/checkbox-list', label: 'Checkbox list', Component: CheckboxListPage },
-      { id: 'components/data-grid', label: 'Data grid', Component: DataGridPage },
-      { id: 'components/toggle-button', label: 'Toggle button', Component: ToggleButtonPage },
+      {
+        id: 'components/g-campos',
+        label: 'Campos de formulario',
+        children: [
+          { id: 'components/input/overview', label: 'Overview', Component: InputOverview },
+          { id: 'components/input/text-field', label: 'Text field', Component: TextFieldPage },
+          { id: 'components/input-group', label: 'Input group', Component: demoPage('input-group') },
+          { id: 'components/password-field', label: 'Password field', Component: demoPage('password') },
+          { id: 'components/numeric-field', label: 'Numeric field', Component: demoPage('numeric') },
+          { id: 'components/masked-field', label: 'Masked field', Component: demoPage('masked') },
+          { id: 'components/input/textarea', label: 'Textarea', Component: TextareaPage },
+          { id: 'components/input/dropdown', label: 'Dropdown', Component: DropdownPage },
+          { id: 'components/input/combobox', label: 'Combobox', Component: ComboboxPage },
+          { id: 'components/multi-select', label: 'Multi-select', Component: demoPage('multiselect') },
+          { id: 'components/autocomplete', label: 'Autocomplete', Component: demoPage('autocomplete') },
+          { id: 'components/input/buscador', label: 'Buscador', Component: BuscadorPage },
+          { id: 'components/input-states', label: 'Estados: success y read-only', Component: demoPage('input-states') },
+          { id: 'components/input/calendar', label: 'Calendar', Component: CalendarPage },
+          { id: 'components/time-picker', label: 'Time picker', Component: demoPage('time') },
+          { id: 'components/date-time-picker', label: 'Date time picker', Component: demoPage('datetime') },
+          { id: 'components/period-picker', label: 'Month & year picker', Component: demoPage('period') },
+          { id: 'components/date-range-picker', label: 'Date range picker', Component: demoPage('range') },
+        ],
+      },
+      {
+        id: 'components/g-seleccion',
+        label: 'Controles de selección',
+        children: [
+          { id: 'components/checkbox', label: 'Checkbox', Component: CheckboxPage },
+          { id: 'components/checkbox-list', label: 'Checkbox list', Component: CheckboxListPage },
+          { id: 'components/radio', label: 'Radio', Component: demoPage('radio') },
+          { id: 'components/switch', label: 'Switch', Component: demoPage('switch') },
+          { id: 'components/segmented-control', label: 'Segmented control', Component: demoPage('segmented') },
+        ],
+      },
+      {
+        id: 'components/g-navegacion',
+        label: 'Navegación',
+        children: [
+          { id: 'components/sidebar', label: 'Sidebar', Component: SidebarPage },
+          { id: 'components/top-bar', label: 'Top bar', Component: TopBarPage },
+          { id: 'components/breadcrumb', label: 'Breadcrumb', Component: BreadcrumbPage },
+          { id: 'components/tabs', label: 'Tabs', Component: TabsPage },
+          { id: 'components/tabs-variants', label: 'Tabs: boxed & vertical', Component: demoPage('tabs') },
+          { id: 'components/pagination', label: 'Pagination', Component: demoPage('pagination') },
+          { id: 'components/stepper', label: 'Stepper', Component: demoPage('stepper') },
+          { id: 'components/module-selector', label: 'Module selector', Component: demoPage('module-selector') },
+          { id: 'components/user-profile-menu', label: 'User profile menu', Component: demoPage('user-menu') },
+        ],
+      },
+      {
+        id: 'components/g-overlays',
+        label: 'Menús y overlays',
+        children: [
+          { id: 'components/menu', label: 'Menu', Component: demoPage('menu') },
+          { id: 'components/context-menu', label: 'Context menu', Component: demoPage('context') },
+          { id: 'components/tooltip', label: 'Tooltip', Component: demoPage('tooltip') },
+          { id: 'components/popover', label: 'Popover', Component: demoPage('popover') },
+          { id: 'components/dialog', label: 'Dialog', Component: DialogPage },
+          { id: 'components/confirm-dialog', label: 'Confirm dialog', Component: demoPage('confirm') },
+          { id: 'components/drawer', label: 'Drawer', Component: demoPage('drawer') },
+          { id: 'components/command-menu', label: 'Command menu', Component: demoPage('command') },
+        ],
+      },
+      {
+        id: 'components/g-indicadores',
+        label: 'Indicadores y estado',
+        children: [
+          { id: 'components/badge', label: 'Badge', Component: BadgePage },
+          { id: 'components/chip', label: 'Chip / Tag', Component: demoPage('chip') },
+          { id: 'components/avatar', label: 'Avatar', Component: demoPage('avatar') },
+          { id: 'components/progress', label: 'Progress', Component: demoPage('progress') },
+          { id: 'components/spinner', label: 'Spinner', Component: demoPage('spinner') },
+          { id: 'components/skeleton', label: 'Skeleton', Component: demoPage('skeleton') },
+          { id: 'components/module-icon', label: 'Module icon', Component: ModuleIconPage },
+        ],
+      },
+      {
+        id: 'components/g-feedback',
+        label: 'Feedback',
+        children: [
+          { id: 'components/alert/overview', label: 'Alert', Component: AlertOverview },
+          { id: 'components/alert/inline', label: 'Alert: Inline', Component: InlineAlert },
+          { id: 'components/alert/page', label: 'Alert: Page', Component: PageAlert },
+          { id: 'components/alert/section', label: 'Alert: Section', Component: SectionAlert },
+        ],
+      },
+      {
+        id: 'components/g-datos',
+        label: 'Datos y tarjetas',
+        children: [
+          { id: 'components/data-grid', label: 'Data grid', Component: DataGridPage },
+          { id: 'components/data-grid-columns', label: 'Data grid: columnas, selección y editores', Component: demoPage('grid-columns') },
+          { id: 'components/data-card', label: 'Data card y Trend indicator', Component: demoPage('data-card') },
+          { id: 'components/charts', label: 'Charts', Component: demoPage('charts') },
+          { id: 'components/data-grid-advanced', label: 'Data grid: expandible, filtros y columnas', Component: demoPage('grid-advanced') },
+          { id: 'components/description-list', label: 'Description list', Component: demoPage('description-list') },
+          { id: 'components/child-grid-section', label: 'Child grid section', Component: ChildGridSectionPage },
+          { id: 'components/card/overview', label: 'Card', Component: CardOverview },
+          { id: 'components/card/metric', label: 'Card Metric', Component: CardMetricPage },
+          { id: 'components/card/module', label: 'Card Module', Component: CardModulePage },
+          { id: 'components/card/quick-access', label: 'Card Quick Access', Component: CardQuickAccessPage },
+          { id: 'components/activity-item', label: 'Activity item', Component: ActivityItemPage },
+        ],
+      },
+      {
+        id: 'components/g-filtros',
+        label: 'Filtros y búsqueda',
+        children: [
+          { id: 'components/search', label: 'Search bar y Search results', Component: demoPage('search') },
+          { id: 'components/filter-bar', label: 'Filter bar', Component: demoPage('filter-bar') },
+          { id: 'components/filter-builder', label: 'Filter builder', Component: demoPage('filter-builder') },
+          { id: 'components/saved-filters', label: 'Saved filters', Component: demoPage('saved-filters') },
+        ],
+      },
+      {
+        id: 'components/g-workflow',
+        label: 'Workflow y procesos',
+        children: [
+          { id: 'components/process-status', label: 'Process status, Status tracker y Timeline', Component: demoPage('process-status') },
+          { id: 'components/workflow-card', label: 'Workflow card', Component: demoPage('workflow-card') },
+          { id: 'components/activity-log', label: 'Activity log', Component: demoPage('activity-log') },
+          { id: 'components/task-assignment', label: 'Task assignment', Component: demoPage('task-assignment') },
+          { id: 'components/approval-flow', label: 'Approval flow', Component: demoPage('approval-flow') },
+        ],
+      },
+      {
+        id: 'components/g-organizacion',
+        label: 'Organización de contenido',
+        children: [
+          { id: 'components/section-header', label: 'Section header, Collapsible, Expandable y Card group', Component: demoPage('section-header') },
+          { id: 'components/detail-panel', label: 'Detail panel y Split view', Component: demoPage('detail-panel') },
+          { id: 'components/master-detail', label: 'Master detail', Component: demoPage('master-detail') },
+        ],
+      },
+      {
+        id: 'components/g-archivos',
+        label: 'Archivos y documentos',
+        children: [
+          { id: 'components/files', label: 'Image upload, Attachment list, Document card y File preview', Component: demoPage('files') },
+        ],
+      },
+      {
+        id: 'components/g-estructura',
+        label: 'Estructura de formulario',
+        children: [
+          { id: 'components/form', label: 'Form', Component: FormPage },
+          { id: 'components/form-section', label: 'Form section y Form actions', Component: demoPage('form-section') },
+          { id: 'components/form-field', label: 'Form field', Component: demoPage('form-field') },
+          { id: 'components/dynamic-fields', label: 'Dynamic fields', Component: demoPage('dynamic-fields') },
+          { id: 'components/repeater-fields', label: 'Repeater fields', Component: demoPage('repeater') },
+          { id: 'components/accordion', label: 'Accordion', Component: AccordionPage },
+        ],
+      },
       {
         id: 'components/chatbot',
         label: 'Chatbot',
@@ -125,46 +282,6 @@ const SECTIONS = [
           { id: 'components/chatbot/input', label: 'Input', Component: InputPage },
         ],
       },
-      { id: 'components/top-bar', label: 'Top bar', Component: TopBarPage },
-      { id: 'components/sidebar', label: 'Sidebar', Component: SidebarPage },
-      { id: 'components/module-icon', label: 'Module icon', Component: ModuleIconPage },
-      { id: 'components/child-grid-section', label: 'Child grid section', Component: ChildGridSectionPage },
-      { id: 'components/checkbox', label: 'Checkbox', Component: CheckboxPage },
-      { id: 'components/breadcrumb', label: 'Breadcrumb', Component: BreadcrumbPage },
-      {
-        id: 'components/alert',
-        label: 'Alert',
-        children: [
-          { id: 'components/alert/overview', label: 'Overview', Component: AlertOverview },
-          { id: 'components/alert/inline', label: 'Inline', Component: InlineAlert },
-          { id: 'components/alert/page', label: 'Page', Component: PageAlert },
-          { id: 'components/alert/section', label: 'Section', Component: SectionAlert },
-        ],
-      },
-      {
-        id: 'components/card',
-        label: 'Card',
-        children: [
-          { id: 'components/card/overview', label: 'Overview', Component: CardOverview },
-          { id: 'components/card/module', label: 'Card Module', Component: CardModulePage },
-          { id: 'components/card/quick-access', label: 'Card Quick Access', Component: CardQuickAccessPage },
-          { id: 'components/card/metric', label: 'Card Metric', Component: CardMetricPage },
-        ],
-      },
-      {
-        id: 'components/input',
-        label: 'Input',
-        children: [
-          { id: 'components/input/overview', label: 'Overview', Component: InputOverview },
-          { id: 'components/input/text-field', label: 'Text field', Component: TextFieldPage },
-          { id: 'components/input/dropdown', label: 'Dropdown', Component: DropdownPage },
-          { id: 'components/input/buscador', label: 'Buscador', Component: BuscadorPage },
-          { id: 'components/input/combobox', label: 'Combobox', Component: ComboboxPage },
-          { id: 'components/input/calendar', label: 'Calendar', Component: CalendarPage },
-          { id: 'components/input/textarea', label: 'Textarea', Component: TextareaPage },
-        ],
-      },
-      { id: 'components/dialog', label: 'Dialog', Component: DialogPage },
     ],
   },
   {
@@ -189,14 +306,6 @@ const SECTIONS = [
   { id: 'changelog', label: 'Changelog', icon: 'bi-receipt', Component: Changelog },
 ];
 
-// Los componentes van en orden alfabético (Overview siempre primero); también sus páginas hijas.
-const sortKids = (list) => {
-  const head = list.filter((c) => c.label === 'Overview');
-  const rest = list.filter((c) => c.label !== 'Overview').sort((a, b) => a.label.localeCompare(b.label));
-  return [...head, ...rest].map((c) => (c.children ? { ...c, children: sortKids(c.children) } : c));
-};
-const componentsSection = SECTIONS.find((s) => s.id === 'components');
-componentsSection.children = sortKids(componentsSection.children);
 
 // Ícono por defecto de todos los ítems: el isotipo de Pharo (app-window).
 const DEFAULT_ICON = 'app-window';
@@ -223,7 +332,14 @@ const ALIASES = {
   'components/alert': 'components/alert/overview',
   'components/chatbot': 'components/chatbot/conversation-list',
   'components/card': 'components/card/overview',
-  'components/input': 'components/input/overview',
+  'components/input': 'components/input/text-field',
+  'components/etapa-2': 'components/overview',
+  'components/elevation': 'foundations/elevation',
+  'components/feedback-indicators': 'components/progress',
+  'components/selection-controls': 'components/radio',
+  'components/tooltip-popover-menu': 'components/tooltip',
+  'components/overlays': 'components/drawer',
+  'components/module-user': 'components/module-selector',
 };
 
 function sectionFromHash() {

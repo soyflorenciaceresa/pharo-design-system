@@ -1,0 +1,35 @@
+/* Switch — Sin frame de Figma. */
+.wrap { display: inline-flex; align-items: center; gap: var(--spacing-sm); cursor: pointer; }
+.track { position: relative; display: inline-flex; width: 36px; height: 20px; flex-shrink: 0; }
+.track input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.visual {
+  box-sizing: border-box;
+  width: 36px; height: 20px;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-300);
+  transition: background-color 120ms ease-out;
+}
+.thumb {
+  display: block;
+  width: 16px; height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  box-shadow: var(--elevation-1);
+  transition: transform 120ms ease-out;
+}
+.track input:checked + .visual { background: var(--color-primary-default); }
+.track input:checked + .visual .thumb { transform: translateX(16px); }
+.track input:focus-visible + .visual { outline: 2px solid var(--color-accent-sidebar); outline-offset: 2px; }
+.wrap:hover .track input:not(:disabled):not(:checked) + .visual { background: var(--color-gray-400); }
+.wrap:hover .track input:not(:disabled):checked + .visual { background: var(--color-primary-hover); }
+
+.label { font-family: var(--font-family-base); font-size: 14px; line-height: 1.4; color: var(--color-text-default); }
+
+.disabled { cursor: not-allowed; }
+.disabled .visual { background: var(--surface-input-disabled); }
+.disabled .track input:checked + .visual { background: var(--color-primary-disabled); }
+.disabled .thumb { box-shadow: none; }
+.disabled .label { color: var(--color-text-disabled); }
+@media (prefers-reduced-motion: reduce) { .visual, .thumb { transition: none; } }
+@media (forced-colors: active) { .visual { border: 1px solid ButtonText; } .track input:checked + .visual { background: Highlight; } }

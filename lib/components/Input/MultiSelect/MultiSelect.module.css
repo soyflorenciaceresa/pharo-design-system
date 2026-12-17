@@ -1,0 +1,22 @@
+/* Multi-select — Sin frame de Figma. Reusa panel/item de Combobox. */
+.box {
+  position: relative; box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-xs);
+  width: 100%; min-height: 40px;
+  padding: var(--spacing-xs) calc(var(--spacing-md-dense) + 20px) var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--color-border-default); border-radius: var(--radius-sm);
+  background: var(--color-surface-default); cursor: text;
+}
+.box:focus-within { border-color: var(--color-border-focus); box-shadow: inset 0 0 0 1px var(--color-border-focus); }
+.error, .error:focus-within { border-color: var(--color-danger-default); }
+.error:focus-within { box-shadow: inset 0 0 0 1px var(--color-danger-default); }
+.disabled { background: var(--surface-input-disabled); border-color: var(--border-input-disabled); cursor: not-allowed; }
+.search {
+  flex: 1; min-width: 80px; padding: var(--spacing-xs) var(--spacing-xs);
+  border: 0; outline: none; background: transparent;
+  font-family: var(--font-family-base); font-size: 14px; color: var(--color-text-default);
+}
+.search::placeholder { color: var(--text-input-placeholder); }
+.chevron { position: absolute; top: 50%; right: var(--spacing-md-dense); transform: translateY(-50%); display: flex; color: var(--color-text-secondary); pointer-events: none; }
+.option { display: flex; align-items: center; gap: var(--spacing-sm); }
+.check { display: inline-flex; align-items: center; justify-content: center; width: 16px; flex: none; color: var(--color-primary-default); }

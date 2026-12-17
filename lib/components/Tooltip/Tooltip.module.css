@@ -1,0 +1,19 @@
+/* Tooltip — Sin frame de Figma. Superficie oscura (--color-surface-inverse) + elevación 2. */
+.wrap { position: relative; display: inline-flex; }
+.tip {
+  position: absolute; z-index: 1000;
+  width: max-content; max-width: 240px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  box-shadow: var(--elevation-2);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-label);
+  line-height: 1.4;
+  pointer-events: none;
+}
+.top { bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
+.bottom { top: calc(100% + 6px); left: 50%; transform: translateX(-50%); }
+.left { right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+.right { left: calc(100% + 6px); top: 50%; transform: translateY(-50%); }

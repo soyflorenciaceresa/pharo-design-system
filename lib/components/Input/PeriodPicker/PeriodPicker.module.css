@@ -1,0 +1,13 @@
+/* PeriodPicker (mes / año) — Sin frame de Figma. Reusa el panel y la cabecera de Calendar. */
+.readonly { cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-xs); }
+.cell {
+  all: unset; box-sizing: border-box; text-align: center; cursor: pointer;
+  padding: var(--spacing-sm) 0; border-radius: var(--radius-sm);
+  font-family: var(--font-family-base); font-size: 14px; color: var(--color-text-default);
+}
+.cell:hover:not(:disabled) { background: var(--color-surface-selected); }
+.cell[data-current='true'] { box-shadow: inset 0 0 0 1px var(--color-primary-default); }
+.cell[data-selected='true'] { background: var(--color-primary-default); color: var(--color-white); }
+.cell:focus-visible { outline: 2px solid var(--color-accent-sidebar); outline-offset: 1px; }
+.cell:disabled { color: var(--color-text-disabled); cursor: not-allowed; text-decoration: line-through; }

@@ -1,0 +1,8 @@
+.panel { box-sizing: border-box; display: flex; flex-direction: column; width: 100%; min-height: 0; background: var(--surface-card); border: 1px solid var(--color-border-default); border-radius: var(--radius-card); box-shadow: var(--elevation-1); font-family: var(--font-family-base); overflow: hidden; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-md); padding: var(--spacing-md) var(--spacing-lg); border-bottom: 1px solid var(--color-border-default); }
+.titles { min-width: 0; }
+.title { margin: 0; font-size: 16px; font-weight: 600; color: var(--color-text-default); }
+.subtitle { margin: 2px 0 0; font-size: 14px; color: var(--color-text-secondary); }
+.actions { display: flex; align-items: center; gap: var(--spacing-xs); flex-shrink: 0; }
+.body { flex: 1; min-height: 0; overflow: auto; padding: var(--spacing-lg); }
+.footer { display: flex; justify-content: flex-end; gap: var(--spacing-sm); padding: var(--spacing-md) var(--spacing-lg); border-top: 1px solid var(--color-border-default); }
