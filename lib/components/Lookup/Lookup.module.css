@@ -1,0 +1,83 @@
+/* Lookup — sin frame de Figma. Reusa los estilos del input (TextField) y los tokens del kit. */
+.control {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-default);
+  font-family: var(--font-family-base);
+  transition: border-color 0.15s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .control { transition: none; }
+}
+.control:focus-within { border-color: var(--color-border-focus); box-shadow: inset 0 0 0 1px var(--color-border-focus); }
+.control.invalid { border-color: var(--color-danger-default); }
+.control.invalid:focus-within { box-shadow: inset 0 0 0 1px var(--color-danger-default); }
+.control[data-disabled] { background: var(--surface-input-disabled); border-color: var(--border-input-disabled); }
+
+.code {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 104px;
+  padding: var(--spacing-sm) var(--spacing-md-dense);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text-default);
+  border-right: 1px solid var(--color-border-default);
+}
+.code::placeholder { color: var(--text-input-placeholder); }
+.code:disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+
+.desc {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--spacing-md-dense);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text-default);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.iconBtn {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.iconBtn:hover:not(:disabled) { color: var(--color-text-default); }
+.iconBtn:disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+.iconBtn:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+.search { border-left: 1px solid var(--color-border-default); }
+
+.hint {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+}

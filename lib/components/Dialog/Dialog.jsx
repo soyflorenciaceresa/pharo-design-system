@@ -9,7 +9,8 @@ import styles from './Dialog.module.css';
 // mecanismo de overlay/cierre que `TourPopup` (click afuera, Escape, botón
 // X), pero sin slides: `children` es el contenido, sin restricciones (mismo
 // criterio que `Form`), y `footer` son los botones de acción.
-export default function Dialog({ open, title, onClose, children, footer }) {
+// `size` ('sm' 440 px default · 'md' 640 · 'lg' 880): ancho máximo; agregado para diálogos con grilla (Lookup).
+export default function Dialog({ open, title, onClose, children, footer, size = 'sm' }) {
   useEffect(() => {
     if (!open) return;
     function onKeyDown(e) {
@@ -27,7 +28,7 @@ export default function Dialog({ open, title, onClose, children, footer }) {
 
   return (
     <div className={styles.overlay} onClick={handleOverlayClick}>
-      <div className={styles.card} role="dialog" aria-modal="true" aria-label={title}>
+      <div className={styles.card} data-size={size} role="dialog" aria-modal="true" aria-label={title}>
         <div className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
           <button type="button" className={styles.closeBtn} onClick={() => onClose?.()} aria-label="Cerrar">

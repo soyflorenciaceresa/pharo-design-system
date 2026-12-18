@@ -29,6 +29,30 @@ function compareValues(a, b) {
   return String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
 }
 
+// Totales por columna: `col.summary` = 'sum' | 'avg' | 'min' | 'max' | 'count' | (rows) => valor.
+function aggregate(kind, rows, col) {
+  if (typeof kind === 'function') return kind(rows);
+  if (kind === 'count') return rows.length;
+  const nums = rows.map((r) => Number(cellText(r, col.key))).filter(Number.isFinite);
+  if (!nums.length) return null;
+  if (kind === 'sum') return nums.reduce((a, b) => a + b, 0);
+  if (kind === 'avg') return nums.reduce((a, b) => a + b, 0) / nums.length;
+  if (kind === 'min') return Math.min(...nums);
+  if (kind === 'max') return Math.max(...nums);
+  return null;
+}
+const formatSummary = (col, v) => (v == null ? '' : col.summaryFormat ? col.summaryFormat(v) : typeof v === 'number' ? v.toLocaleString('es-AR', { maximumFractionDigits: 2 }) : v);
+
+// Exportación CSV en el navegador: BOM para que Excel respete tildes y separador configurable (`;` por defecto, el de Excel en español).
+function downloadCsv(filename, columns, rows, delimiter) {
+  const esc = (v) => { const t = String(v ?? ''); return new RegExp(`["\\n\\r${delimiter}]`).test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const lines = [columns.map((c) => esc(c.label)).join(delimiter), ...rows.map((r) => columns.map((c) => esc(c.exportValue ? c.exportValue(r) : cellText(r, c.key))).join(delimiter))];
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
 function RowCheckbox({ checked, indeterminate = false, onChange, ariaLabel }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -128,7 +152,18 @@ export default function DataGrid({
   rowLabel,
   defaultSort,
   onSortChange,
-  pageSize,
+  pageSize: pageSizeProp,
+  pageSizeOptions,
+  onPageSizeChange,
+  page: pageProp,
+  onPageChange,
+  serverSide = false,
+  totalRows,
+  onQueryChange,
+  totals,
+  totalsLabel,
+  summaryScope = 'all',
+  exportable,
   loading = false,
   loadingRows = 5,
   density = 'default',
@@ -143,7 +178,14 @@ export default function DataGrid({
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(() => new Set());
   const [sort, setSort] = useState(defaultSort ?? null); // { key, direction: 'asc' | 'desc' } | null
-  const [page, setPage] = useState(1);
+  const [pageState, setPageState] = useState(1);
+  const [sizeState, setSizeState] = useState(pageSizeProp);
+  useEffect(() => { setSizeState(pageSizeProp); }, [pageSizeProp]);
+  const pageSize = sizeState;
+  const page = pageProp ?? pageState;
+  const goPage = (p) => { if (p === page) return; setPageState(p); onPageChange?.(p); };
+  const [debSearch, setDebSearch] = useState('');
+  const [exportBusy, setExportBusy] = useState(false);
   const [expanded, setExpanded] = useState(() => new Set());
   const [hidden, setHidden] = useState(() => new Set());
   const [colsOpen, setColsOpen] = useState(false);
@@ -196,33 +238,49 @@ export default function DataGrid({
     setWidths((p) => ({ ...p, [col.key]: Math.max(col.minWidth ?? 64, Math.round(w + (e.key === 'ArrowRight' ? 16 : -16))) }));
   };
 
+  // En modo servidor la búsqueda se envía con 300 ms de espera (no en cada tecla).
+  useEffect(() => {
+    if (!serverSide) return undefined;
+    const t = setTimeout(() => { if (search !== debSearch) { setDebSearch(search); goPage(1); } }, 300);
+    return () => clearTimeout(t);
+  }, [search, serverSide]); // eslint-disable-line react-hooks/exhaustive-deps
+  const querySearch = serverSide ? debSearch : search;
+
   const columnByKey = useMemo(() => Object.fromEntries(columns.map((c) => [c.key, c])), [columns]);
 
   const filteredRows = useMemo(() => {
+    if (serverSide) return rows; // el servidor ya filtró
     const q = search.trim().toLowerCase();
     const active = Object.entries(filterValues).filter(([, v]) => v);
     return rows.filter((row) => {
       if (!active.every(([key, v]) => String(cellText(row, key) ?? '') === v)) return false;
       return !q || columns.some((col) => String(cellText(row, col.key) ?? '').toLowerCase().includes(q));
     });
-  }, [rows, columns, search, filterValues]);
+  }, [rows, columns, search, filterValues, serverSide]);
 
   const sortedRows = useMemo(() => {
     const col = sort && columnByKey[sort.key];
-    if (!col) return filteredRows;
+    if (serverSide || !col) return filteredRows; // en modo servidor el orden lo aplica el servidor
     const valueOf = (row) => (col.sortValue ? col.sortValue(row) : cellText(row, col.key));
     const dir = sort.direction === 'desc' ? -1 : 1;
     return [...filteredRows].sort((a, b) => dir * compareValues(valueOf(a), valueOf(b)));
-  }, [filteredRows, sort, columnByKey]);
+  }, [filteredRows, sort, columnByKey, serverSide]);
 
-  const totalPages = pageSize ? Math.max(1, Math.ceil(sortedRows.length / pageSize)) : 1;
+  const totalCount = serverSide ? (totalRows ?? rows.length) : sortedRows.length;
+  const totalPages = pageSize ? Math.max(1, Math.ceil(totalCount / pageSize)) : 1;
   const currentPage = Math.min(page, totalPages);
-  const visibleRows = pageSize ? sortedRows.slice((currentPage - 1) * pageSize, currentPage * pageSize) : sortedRows;
+  const visibleRows = serverSide ? rows : pageSize ? sortedRows.slice((currentPage - 1) * pageSize, currentPage * pageSize) : sortedRows;
 
-  // Buscar u ordenar vuelve a la primera página.
+  // Buscar, ordenar o filtrar vuelve a la primera página (en los manejadores: `goPage(1)`), y todo cambio de consulta
+  // se informa UNA vez por `onQueryChange({ page, pageSize, sort, search, filters })` — la vía recomendada en modo servidor.
+  const activeFilters = Object.fromEntries(Object.entries(filterValues).filter(([, v]) => v));
+  const lastQuery = useRef(null);
   useEffect(() => {
-    setPage(1);
-  }, [search, sort, filterValues]);
+    const q = { page: currentPage, pageSize: pageSize ?? null, sort, search: querySearch.trim(), filters: activeFilters };
+    const key = JSON.stringify(q);
+    if (lastQuery.current === null) { lastQuery.current = key; return; }
+    if (key !== lastQuery.current) { lastQuery.current = key; onQueryChange?.(q); }
+  });
 
   const allSelected = visibleRows.length > 0 && visibleRows.every((row) => selected.has(row.id));
   const someSelected = !allSelected && visibleRows.some((row) => selected.has(row.id));
@@ -259,6 +317,7 @@ export default function DataGrid({
     else if (sort.direction === 'asc') next = { key, direction: 'desc' };
     else next = null;
     setSort(next);
+    goPage(1);
     onSortChange?.(next);
   }
 
@@ -267,7 +326,33 @@ export default function DataGrid({
   const filtersActive = Object.values(filterValues).some(Boolean);
   const toggleExpanded = (id) => setExpanded((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const hasBulk = selectable && Array.isArray(bulkActions) && bulkActions.length > 0 && selected.size > 0;
-  const showToolbar = searchable || Boolean(toolbar) || hasBulk || hasFilters || columnsMenu;
+  const exportCfg = exportable ? (exportable === true ? {} : exportable) : null;
+  const showToolbar = searchable || Boolean(toolbar) || hasBulk || hasFilters || columnsMenu || Boolean(exportCfg);
+  // Exportar: con `exportable.onExport(format, { columns, rows, query })` la pantalla resuelve todo (obligatorio en modo
+  // servidor y para formatos que no sean CSV; puede devolver una promesa y el botón queda en carga). Sin `onExport`, CSV en el navegador
+  // con TODAS las filas filtradas y ordenadas (no solo la página) y las columnas visibles.
+  const exportColumns = columns.filter((c) => c.exportable !== false);
+  async function runExport(format, cfg) {
+    const query = { page: currentPage, pageSize: pageSize ?? null, sort, search: querySearch.trim(), filters: activeFilters };
+    if (cfg.onExport) {
+      setExportBusy(true);
+      try { await cfg.onExport(format, { columns: exportColumns, rows: serverSide ? undefined : sortedRows, query }); } finally { setExportBusy(false); }
+      return;
+    }
+    if (format === 'csv' && !serverSide) downloadCsv(`${cfg.filename ?? 'exportacion'}.csv`, exportColumns, sortedRows, cfg.delimiter ?? ';');
+  }
+
+  // Fila de totales: columnas con `summary` (se calcula sobre todas las filas filtradas, o solo la página con summaryScope="page"),
+  // o valores ya calculados por el servidor en `totals` ({ [key]: valor }), que mandan sobre el cálculo local.
+  const hasSummary = columns.some((c) => c.summary) || Boolean(totals);
+  const summarySource = summaryScope === 'page' || serverSide ? visibleRows : sortedRows;
+  const totalsPageOnly = summaryScope === 'page' || (serverSide && !totals);
+  const totalsValues = useMemo(() => {
+    if (!hasSummary) return {};
+    const out = {};
+    columns.forEach((c) => { out[c.key] = totals && totals[c.key] !== undefined ? totals[c.key] : c.summary ? aggregate(c.summary, summarySource, c) : null; });
+    return out;
+  }, [hasSummary, columns, totals, summarySource]);
   const labelOf = (row) => {
     const text = rowLabel ? rowLabel(row) : cellText(row, columns[0]?.key);
     return `Seleccionar ${text ?? `fila ${row.id}`}`;
@@ -316,21 +401,21 @@ export default function DataGrid({
                           aria-label={`Filtrar por ${f.label}`}
                           options={[{ value: '', label: `${f.label}: todos` }, ...f.options]}
                           value={filterValues[f.key] ?? ''}
-                          onChange={(e) => setFilterValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
+                          onChange={(e) => { setFilterValues((prev) => ({ ...prev, [f.key]: e.target.value })); goPage(1); }}
                         />
                       </div>
                     ))}
-                    {filtersActive && <Button variant="tertiary" onClick={() => setFilterValues({})}>Limpiar filtros</Button>}
+                    {filtersActive && <Button variant="tertiary" onClick={() => { setFilterValues({}); goPage(1); }}>Limpiar filtros</Button>}
                   </div>
                 )}
-                {(searchable || columnsMenu) && <div className={styles.toolbarRight}>
+                {(searchable || columnsMenu || exportCfg) && <div className={styles.toolbarRight}>
                 {searchable && (
                   <TextField
                     className={styles.search}
                     type="search"
                     placeholder={searchPlaceholder}
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(e) => { setSearch(e.target.value); if (!serverSide) goPage(1); }}
                     aria-label={searchPlaceholder}
                   />
                 )}
@@ -355,6 +440,14 @@ export default function DataGrid({
                     </div>
                   </Popover>
                 )}
+                {exportCfg && (() => {
+                  const formats = exportCfg.formats ?? [{ id: 'csv', label: 'CSV' }];
+                  const run = (format) => runExport(format, exportCfg);
+                  const trigger = (p) => <Button variant="secondary" iconStart="bi-download" loading={exportBusy} {...p}>Exportar</Button>;
+                  return formats.length > 1
+                    ? <Menu placement="bottom-end" aria-label="Formato de exportación" items={formats.map((f) => ({ id: f.id, label: f.label, icon: f.icon ?? (f.id === 'csv' ? 'bi-filetype-csv' : 'bi-file-earmark-spreadsheet'), onSelect: () => run(f.id) }))} trigger={trigger} />
+                    : trigger({ onClick: () => run(formats[0].id) });
+                })()}
                 </div>}
               </>
             )}
@@ -410,7 +503,7 @@ export default function DataGrid({
                             aria-label={`Valor de ${col.label}`}
                             options={[{ value: '', label: 'Todos' }, ...(col.filterOptions ?? [...new Set(rows.map((r) => String(cellText(r, col.key) ?? '')).filter(Boolean))].sort().map((v) => ({ value: v, label: v })))]}
                             value={filterValues[col.key] ?? ''}
-                            onChange={(e) => { setFilterValues((prev) => ({ ...prev, [col.key]: e.target.value })); setFilterOpen(null); }}
+                            onChange={(e) => { setFilterValues((prev) => ({ ...prev, [col.key]: e.target.value })); goPage(1); setFilterOpen(null); }}
                           />
                         </div>
                       </Popover>
@@ -514,27 +607,52 @@ export default function DataGrid({
                   </div>
                 );
               })}
+
+            {hasSummary && !loading && visibleRows.length > 0 && (
+              <div className={cx(styles.row, styles.totalsRow, maxHeight && styles.totalsSticky)} role="row">
+                {selectable && <div className={cx(styles.cell, styles.checkboxCell, anyLeft && styles.fixed, lead)} style={anyLeft ? { left: 0 } : undefined} role="cell" />}
+                {renderExpanded && <div className={cx(styles.cell, styles.expandCell, anyLeft && styles.fixed, lead)} style={anyLeft ? { left: selectable ? SEL_W : 0 } : undefined} role="cell" />}
+                {columns.map((col, i) => {
+                  const v = totalsValues[col.key];
+                  const text = v != null && v !== '' ? formatSummary(col, v) : i === 0 ? (totalsLabel ?? (totalsPageOnly ? 'Total de la página' : 'Total')) : '';
+                  return (
+                    <div key={col.key} role="cell" className={cx(styles.cell, !widthOf(col) && !col.fixed && styles.cellFlex, styles[ALIGN_CLASS[col.align]], fixedClass(col))} style={colStyle(col)}>
+                      <span className={styles.cellText}>{text}</span>
+                    </div>
+                  );
+                })}
+                {hasActions && <div className={cx(styles.cell, styles.actionsCell, anyRight && styles.fixed, anyRight && styles.fixedRight)} style={anyRight ? { right: 0 } : undefined} role="cell" />}
+              </div>
+            )}
           </div>
         </div>
 
-        {!loading && sortedRows.length === 0 && (emptyState ? <div className={styles.emptySlot}>{emptyState}</div> : <div className={styles.empty}>{emptyMessage}</div>)}
+        {!loading && (serverSide ? rows.length : sortedRows.length) === 0 && (emptyState ? <div className={styles.emptySlot}>{emptyState}</div> : <div className={styles.empty}>{emptyMessage}</div>)}
 
         {search.trim() && !loading && (
           <span className={styles.srOnly} role="status">
-            {sortedRows.length === 0 ? 'Sin resultados' : `${sortedRows.length} ${sortedRows.length === 1 ? 'resultado' : 'resultados'}`}
+            {totalCount === 0 ? 'Sin resultados' : `${totalCount} ${totalCount === 1 ? 'resultado' : 'resultados'}`}
           </span>
         )}
 
-        {pageSize && !loading && sortedRows.length > pageSize && (
+        {pageSize && (serverSide || !loading) && totalCount > 0 && (totalCount > pageSize || pageSizeOptions?.length > 0) && (
           <div className={styles.footer}>
             <span className={styles.footerCount}>
-              {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, sortedRows.length)} de {sortedRows.length}
+              {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, totalCount)} de {totalCount}
             </span>
+            {pageSizeOptions?.length > 0 && (
+              <label className={styles.pageSize}>
+                <span>Filas por página</span>
+                <select value={pageSize} aria-label="Filas por página" onChange={(e) => { const n = Number(e.target.value); setSizeState(n); goPage(1); onPageSizeChange?.(n); }}>
+                  {pageSizeOptions.map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+            )}
             <Pagination
               page={currentPage}
               totalPages={totalPages}
-              onPrevious={() => setPage(Math.max(1, currentPage - 1))}
-              onNext={() => setPage(Math.min(totalPages, currentPage + 1))}
+              onPrevious={() => goPage(Math.max(1, currentPage - 1))}
+              onNext={() => goPage(Math.min(totalPages, currentPage + 1))}
             />
           </div>
         )}

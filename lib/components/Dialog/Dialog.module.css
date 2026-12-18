@@ -23,6 +23,9 @@
   box-shadow: var(--elevation-3);
 }
 
+.card[data-size='md'] { max-width: 640px; }
+.card[data-size='lg'] { max-width: 880px; }
+
 .header {
   flex-shrink: 0;
   display: flex;

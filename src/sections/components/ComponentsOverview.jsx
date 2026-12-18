@@ -21,7 +21,7 @@ const GROUPS = [
     ['Numeric field (moneda, %, cantidad)', 'NumericField', 'components/numeric-field'], ['Masked field', 'MaskedField', 'components/masked-field'],
     ['Textarea', 'Textarea', 'components/input/textarea'], ['Dropdown', 'Dropdown', 'components/input/dropdown'],
     ['Combobox', 'Combobox', 'components/input/combobox'], ['Multi-select', 'MultiSelect', 'components/multi-select'],
-    ['Autocomplete', 'Autocomplete', 'components/autocomplete'], ['Buscador', 'Buscador', 'components/input/buscador'],
+    ['Autocomplete', 'Autocomplete', 'components/autocomplete'], ['Lookup', 'Lookup', 'components/lookup'], ['Buscador', 'Buscador', 'components/input/buscador'],
     ['Calendar', 'Calendar', 'components/input/calendar'], ['Time picker', 'TimePicker', 'components/time-picker'],
     ['Date time picker', 'DateTimePicker', 'components/date-time-picker'], ['Month & year picker', 'PeriodPicker', 'components/period-picker'],
     ['Date range picker', 'DateRangePicker', 'components/date-range-picker'], ['File upload', 'FileUpload', 'patterns/file-upload'],
@@ -48,7 +48,7 @@ const GROUPS = [
     ['Module icon', 'ModuleIcon', 'components/module-icon'],
   ]],
   ['Feedback', [
-    ['Alert', 'Alert', 'components/alert/overview'], ['Empty state', 'EmptyState', 'patterns/empty-state'],
+    ['Alert', 'Alert', 'components/alert/overview'], ['Toast', 'Toast', 'components/toast'], ['Empty state', 'EmptyState', 'patterns/empty-state'],
   ]],
   ['Datos y tarjetas', [
     ['Data grid', 'DataGrid', 'components/data-grid'], ['Child grid section', 'ChildGridSection', 'components/child-grid-section'],

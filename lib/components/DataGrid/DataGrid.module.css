@@ -449,3 +449,13 @@
 .headerFilterOn { color: var(--color-border-focus); }
 .filterPanel { min-width: 200px; }
 .headerCell.hasFilter { overflow: visible; }
+
+/* Fila de totales (col.summary / totals) */
+.totalsRow { background: var(--color-surface-default); font-weight: var(--font-weight-semibold); border-top: 2px solid var(--color-border-default); }
+.totalsRow .cellText { font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.totalsSticky { position: sticky; bottom: 0; z-index: 1; }
+
+/* Selector "Filas por página" del pie */
+.pageSize { display: inline-flex; align-items: center; gap: var(--spacing-sm); margin-left: auto; font-family: var(--font-family-base); font-size: 12px; color: var(--color-text-secondary); }
+.pageSize select { font: inherit; font-size: 12px; padding: 2px var(--spacing-xs); border: 1px solid var(--color-border-default); border-radius: var(--radius-sm); background: var(--color-surface-default); color: var(--color-text-default); }
+.pageSize select:focus-visible { outline: var(--border-width-focus) solid var(--color-border-focus); outline-offset: 1px; }

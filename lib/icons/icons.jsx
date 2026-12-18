@@ -16,7 +16,7 @@
 // Los SVG de Bootstrap vienen en viewBox 16 con `fill="currentColor"`, así que
 // heredan el color del texto como el resto.
 const BOOTSTRAP_GLOB = import.meta.glob(
-  '/node_modules/bootstrap-icons/icons/{archive,hourglass-split,slash-circle,x-circle-fill,check-circle-fill,bookmark,bookmark-fill,funnel,clock-history,arrow-return-left,sliders,file-earmark,file-earmark-image,file-earmark-pdf,file-earmark-spreadsheet,image,funnel,funnel-fill,three-dots,plus-lg,x-lg,arrow-up-short,arrow-down-short,check-lg,clock,eye-slash,dash,grid-3x3-gap,person,chevron-up,arrow-down,arrow-down-up,arrow-up,bar-chart,globe,calendar3,box-arrow-right,box-arrow-up-right,box-seam,building,cart,chat,chevron-down,chevron-left,chevron-right,download,eye,file-earmark-text,grid-1x2,house-door,inbox,lock,mic,paperclip,person-badge,pin,pin-angle,receipt,search,send,share,star,star-fill,trash,upload}.svg',
+  '/node_modules/bootstrap-icons/icons/{archive,filetype-csv,hourglass-split,slash-circle,x-circle-fill,check-circle-fill,bookmark,bookmark-fill,funnel,clock-history,arrow-return-left,sliders,file-earmark,file-earmark-image,file-earmark-pdf,file-earmark-spreadsheet,image,funnel,funnel-fill,three-dots,plus-lg,x-lg,arrow-up-short,arrow-down-short,check-lg,clock,eye-slash,dash,grid-3x3-gap,person,chevron-up,arrow-down,arrow-down-up,arrow-up,bar-chart,globe,calendar3,box-arrow-right,box-arrow-up-right,box-seam,building,cart,chat,chevron-down,chevron-left,chevron-right,download,eye,file-earmark-text,grid-1x2,house-door,inbox,lock,mic,paperclip,person-badge,pin,pin-angle,receipt,search,send,share,star,star-fill,trash,upload}.svg',
   { query: '?raw', import: 'default', eager: true },
 );
 

@@ -132,6 +132,7 @@ const SECTIONS = [
           { id: 'components/input/combobox', label: 'Combobox', Component: ComboboxPage },
           { id: 'components/multi-select', label: 'Multi-select', Component: demoPage('multiselect') },
           { id: 'components/autocomplete', label: 'Autocomplete', Component: demoPage('autocomplete') },
+          { id: 'components/lookup', label: 'Lookup', Component: demoPage('lookup') },
           { id: 'components/input/buscador', label: 'Buscador', Component: BuscadorPage },
           { id: 'components/input-states', label: 'Estados: success y read-only', Component: demoPage('input-states') },
           { id: 'components/input/calendar', label: 'Calendar', Component: CalendarPage },
@@ -202,6 +203,7 @@ const SECTIONS = [
           { id: 'components/alert/inline', label: 'Alert: Inline', Component: InlineAlert },
           { id: 'components/alert/page', label: 'Alert: Page', Component: PageAlert },
           { id: 'components/alert/section', label: 'Alert: Section', Component: SectionAlert },
+          { id: 'components/toast', label: 'Toast', Component: demoPage('toast') },
         ],
       },
       {
@@ -212,6 +214,7 @@ const SECTIONS = [
           { id: 'components/data-grid-columns', label: 'Data grid: columnas, selección y editores', Component: demoPage('grid-columns') },
           { id: 'components/data-card', label: 'Data card y Trend indicator', Component: demoPage('data-card') },
           { id: 'components/charts', label: 'Charts', Component: demoPage('charts') },
+          { id: 'components/data-grid-server', label: 'Data grid: servidor, totales y exportación', Component: demoPage('grid-server') },
           { id: 'components/data-grid-advanced', label: 'Data grid: expandible, filtros y columnas', Component: demoPage('grid-advanced') },
           { id: 'components/description-list', label: 'Description list', Component: demoPage('description-list') },
           { id: 'components/child-grid-section', label: 'Child grid section', Component: ChildGridSectionPage },

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Button from '@kit/components/Button/Button.jsx';
 import IconButton from '@kit/components/IconButton/IconButton.jsx';
 import Spinner from '@kit/components/Spinner/Spinner.jsx';
@@ -27,6 +27,8 @@ import { MonthPicker, YearPicker } from '@kit/components/Input/PeriodPicker/Peri
 import DateRangePicker from '@kit/components/Input/DateRangePicker/DateRangePicker.jsx';
 import Pagination from '@kit/components/Pagination/Pagination.jsx';
 import Drawer from '@kit/components/Drawer/Drawer.jsx';
+import Lookup from '@kit/components/Lookup/Lookup.jsx';
+import { Toast, useToast } from '@kit/components/Toast/Toast.jsx';
 import ConfirmDialog from '@kit/components/ConfirmDialog/ConfirmDialog.jsx';
 import ContextMenu from '@kit/components/ContextMenu/ContextMenu.jsx';
 import CommandMenu, { useCommandShortcut } from '@kit/components/CommandMenu/CommandMenu.jsx';
@@ -169,7 +171,55 @@ function Demo({ title, text, children }) {
   );
 }
 
+
+// Operaciones de ejemplo para el DataGrid en modo servidor: un "servidor" falso que filtra, ordena y pagina con demora.
+const PUERTOS_OP = ['Rosario', 'Zárate', 'San Lorenzo', 'Bahía Blanca'];
+const OPERACIONES = Array.from({ length: 240 }, (_, i) => ({
+  id: i + 1, codigo: `OP-${String(i + 1).padStart(4, '0')}`, buque: BUQUES[i % BUQUES.length].nombre,
+  puerto: PUERTOS_OP[(i * 7) % 4], toneladas: 800 + ((i * 373) % 4200), estado: i % 5 === 0 ? 'Demorada' : 'En curso',
+}));
+function fakeServer({ page, pageSize, sort, search, filters }) {
+  return new Promise((resolve) => setTimeout(() => {
+    let r = OPERACIONES.filter((o) => (!search || `${o.codigo} ${o.buque} ${o.puerto}`.toLowerCase().includes(search.toLowerCase())) && Object.entries(filters).every(([k, v]) => String(o[k]) === v));
+    if (sort) r = [...r].sort((a, b) => (typeof a[sort.key] === 'number' ? a[sort.key] - b[sort.key] : String(a[sort.key]).localeCompare(String(b[sort.key]))) * (sort.direction === 'desc' ? -1 : 1));
+    resolve({ total: r.length, rows: r.slice((page - 1) * pageSize, page * pageSize), totals: { toneladas: r.reduce((n, o) => n + o.toneladas, 0) } });
+  }, 600));
+}
+const OP_COLUMNS = [
+  { key: 'codigo', label: 'Operación', width: 120, sortable: true }, { key: 'buque', label: 'Buque', sortable: true },
+  { key: 'puerto', label: 'Puerto', sortable: true, filterable: true, filterOptions: PUERTOS_OP.map((v) => ({ value: v, label: v })) },
+  { key: 'toneladas', label: 'Toneladas', align: 'right', sortable: true }, { key: 'estado', label: 'Estado' },
+];
+function ServerGridDemo() {
+  const toast = useToast();
+  const [data, setData] = useState({ rows: [], total: 0, totals: {} });
+  const [busy, setBusy] = useState(true);
+  const [requests, setRequests] = useState(0);
+  const load = (q) => { setBusy(true); setRequests((n) => n + 1); fakeServer(q).then((d) => { setData(d); setBusy(false); }); };
+  useEffect(() => { load({ page: 1, pageSize: 10, sort: null, search: '', filters: {} }); }, []);
+  return (
+    <div style={{ display: 'grid', gap: 8, minWidth: 0 }}>
+      <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>Pedidos al servidor falso: {requests}. Cada cambio de página, orden, filtro, búsqueda o tamaño dispara exactamente uno.</div>
+      <DataGrid ariaLabel="Operaciones (servidor)" serverSide rows={data.rows} totalRows={data.total} loading={busy} loadingRows={4}
+        columns={OP_COLUMNS} pageSize={10} pageSizeOptions={[10, 25, 50]} onQueryChange={load}
+        totals={data.totals} totalsLabel="Total (todas las páginas)" searchPlaceholder="Buscar operación, buque o puerto"
+        exportable={{ formats: [{ id: 'csv', label: 'CSV' }, { id: 'xlsx', label: 'Excel (.xlsx)' }], filename: 'operaciones',
+          onExport: async (format) => { toast.info(`Preparando ${format.toUpperCase()}…`, { id: 'exp', duration: 0, closable: false }); await new Promise((r) => setTimeout(r, 1200)); toast.success(`Exportación ${format.toUpperCase()} lista (${data.total} filas)`, { id: 'exp' }); } }} />
+    </div>
+  );
+}
+
+const PRODUCTOS = [
+  { code: 'SOJ', label: 'Soja', familia: 'Oleaginosas' }, { code: 'MAI', label: 'Maíz', familia: 'Cereales' },
+  { code: 'TRI', label: 'Trigo', familia: 'Cereales' }, { code: 'GIR', label: 'Girasol', familia: 'Oleaginosas' },
+  { code: 'CEB', label: 'Cebada', familia: 'Cereales' }, { code: 'SOR', label: 'Sorgo', familia: 'Cereales' },
+  { code: 'HAR', label: 'Harina de soja', familia: 'Subproductos' }, { code: 'ACE', label: 'Aceite de girasol', familia: 'Subproductos' },
+];
+
 export default function ComponentDemos({ only }) {
+  const [prod, setProd] = useState('MAI');
+  const [prod2, setProd2] = useState(null);
+  const toast = useToast();
   const [loading, setLoading] = useState(false);
   const [radio, setRadio] = useState('camion');
   const [on, setOn] = useState(true);
@@ -772,6 +822,48 @@ export default function ComponentDemos({ only }) {
           <div style={{ height: 16 }} />
           <TextField label="IMO" value="9876543" onChange={() => {}} />
         </Drawer>
+      </Demo>
+    ),
+    lookup: () => (
+      <Demo title="Lookup" text="Selector de catálogo con búsqueda: se escribe el código y se resuelve la denominación, o se abre el catálogo con la lupa (↓ o F4 en el campo). Reemplaza al par de TextField / Dropdown usado en Producto, Envase, Ciudad, Tipo y Bandera.">
+        <div style={{ display: 'grid', gap: 24, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
+          <Lookup label="Producto" required options={PRODUCTOS} value={prod} onChange={(e) => setProd(e.target.value)} columns={[{ key: 'code', label: 'Código', width: 100 }, { key: 'label', label: 'Denominación' }, { key: 'familia', label: 'Familia' }]} helperText={`Valor: ${prod ?? 'sin selección'}`} />
+          <Lookup label="Envase" options={PRODUCTOS} value={prod2} onChange={(e) => setProd2(e.target.value)} placeholder="Código" />
+          <Lookup label="Con error" options={PRODUCTOS} value={null} error helperText="Campo requerido" />
+          <Lookup label="Deshabilitado" options={PRODUCTOS} value="TRI" disabled />
+        </div>
+      </Demo>
+    ),
+    'grid-server': () => (
+      <Demo title="Data grid: servidor, totales y exportación" text="Tres ampliaciones opcionales del DataGrid. 1) serverSide: la grilla no filtra, ordena ni pagina; avisa cada cambio por onQueryChange y muestra totalRows. 2) Fila de totales: col.summary calcula en la grilla, totals trae los valores del servidor. 3) exportable: CSV integrado con todas las filas filtradas, o onExport para otros formatos.">
+        <div style={{ display: 'grid', gap: 32, gridTemplateColumns: 'minmax(0, 1fr)' }}>
+          <ServerGridDemo />
+          <div>
+            <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', marginBottom: 8 }}>Modo cliente con totales calculados y exportación CSV integrada (exporta todas las filas filtradas, no solo la página).</div>
+            <DataGrid ariaLabel="Buques con totales" rows={BUQUES} pageSize={3} pageSizeOptions={[3, 5]} exportable={{ filename: 'buques' }}
+              columns={[{ key: 'codigo', label: 'Código', width: 110 }, { key: 'nombre', label: 'Denominación' }, { key: 'puerto', label: 'Puerto' }, { key: 'eslora', label: 'Eslora (m)', align: 'right', summary: 'sum' }]} />
+          </div>
+        </div>
+      </Demo>
+    ),
+    toast: () => (
+      <Demo title="Toast" text="Confirmación efímera que no bloquea el trabajo. Se monta un <ToastProvider> en la raíz y se dispara con useToast(). Éxito e info se cierran solas; advertencia a los 8 s; error queda hasta que se cierra. Se pausan al pasar el mouse o con foco.">
+        <div style={{ display: 'grid', gap: 24, gridTemplateColumns: 'minmax(0, 1fr)' }}>
+          <div style={row}>
+            <Button onClick={() => toast.success('Buque guardado correctamente.')}>Éxito</Button>
+            <Button variant="secondary" onClick={() => toast.info('Se actualizó el listado.', { title: 'Datos al día' })}>Info</Button>
+            <Button variant="secondary" onClick={() => toast.warning('El certificado vence en 5 días.', { title: 'Documento por vencer' })}>Advertencia</Button>
+            <Button variant="destructive" onClick={() => toast.error('No se pudo guardar. Revisá la conexión e intentá de nuevo.', { title: 'Error al guardar', action: { label: 'Reintentar', onClick: () => toast.success('Guardado.') } })}>Error con acción</Button>
+          </div>
+          <div style={row}>
+            <Button variant="secondary" onClick={() => { const id = toast.info('Exportando 1.240 filas…', { id: 'export', duration: 0, closable: false }); setTimeout(() => toast.success('Exportación lista: buques.xlsx', { id }), 1800); }}>Proceso: exportar (mismo id se reemplaza)</Button>
+            <Button variant="secondary" onClick={() => toast.clear()}>Cerrar todas</Button>
+          </div>
+          <div style={{ display: 'grid', gap: 12, maxWidth: 420 }}>
+            <Toast type="success" title="Presentación estática">Pieza visual suelta, para documentar.</Toast>
+            <Toast type="error" action={{ label: 'Ver detalle' }}>Falló la importación de 3 filas.</Toast>
+          </div>
+        </div>
       </Demo>
     ),
     confirm: () => (

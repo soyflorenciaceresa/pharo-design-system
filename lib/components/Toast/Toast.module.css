@@ -1,0 +1,116 @@
+/* Toast — sin frame de Figma. Reusa los tokens de color de Alert (info/success/error/warning) + elevation-2. */
+.region {
+  position: fixed;
+  z-index: 110; /* por encima de Dialog/Drawer (100) */
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  width: min(400px, calc(100vw - 2 * var(--spacing-lg)));
+  max-height: calc(100vh - 2 * var(--spacing-lg));
+  padding: var(--spacing-lg);
+  box-sizing: content-box;
+  pointer-events: none; /* la región no bloquea la pantalla; solo los toasts reciben clics */
+}
+.region[data-placement^='top'] { top: 0; flex-direction: column; }
+.region[data-placement^='bottom'] { bottom: 0; flex-direction: column-reverse; }
+.region[data-placement$='right'] { right: 0; }
+.region[data-placement$='left'] { left: 0; }
+.region[data-placement$='center'] { left: 50%; transform: translateX(-50%); }
+
+.item {
+  pointer-events: auto;
+  animation: toast-in 180ms ease-out;
+}
+.item[data-leaving] { animation: toast-out 140ms ease-in forwards; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes toast-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .item, .item[data-leaving] { animation-duration: 1ms; }
+}
+
+.toast {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  width: 100%;
+  padding: var(--spacing-md);
+  background: var(--tt-bg);
+  color: var(--tt-fg);
+  border-left: 3px solid var(--tt-accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-2);
+  font-family: var(--font-family-base);
+}
+.toast[data-type='info'] { --tt-bg: var(--color-info-subtle); --tt-fg: var(--color-info-on-subtle); --tt-accent: var(--color-primary-default); }
+.toast[data-type='success'] { --tt-bg: var(--color-success-subtle); --tt-fg: var(--color-success-on-subtle); --tt-accent: var(--color-success-default); }
+.toast[data-type='error'] { --tt-bg: var(--color-danger-subtle); --tt-fg: var(--color-danger-on-subtle); --tt-accent: var(--color-danger-default); }
+.toast[data-type='warning'] { --tt-bg: var(--color-warning-subtle); --tt-fg: var(--color-warning-on-subtle); --tt-accent: var(--color-warning-default); }
+
+.icon {
+  flex: none;
+  color: var(--tt-accent);
+  margin-top: calc((var(--font-size-body-lg) * var(--font-line-height-base) - 20px) / 2);
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+.title {
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--font-line-height-base);
+}
+.message {
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--font-line-height-base);
+  overflow-wrap: anywhere;
+}
+
+.action {
+  all: unset;
+  align-self: flex-start;
+  margin-top: var(--spacing-xs);
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--font-line-height-base);
+  text-decoration: underline;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.action:focus-visible,
+.close:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.close {
+  all: unset;
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: calc((var(--font-size-body-lg) * var(--font-line-height-base) - 20px) / 2);
+  color: var(--tt-fg);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+@media (pointer: coarse) {
+  .close::after { content: ''; position: absolute; inset: -12px; }
+}

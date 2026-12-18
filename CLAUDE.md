@@ -1418,3 +1418,68 @@ Success / read-only en Combobox, MultiSelect, Autocomplete y pickers; Image Uplo
 
 ### Todavía no resuelto de la Etapa 4
 Filtros anidados (grupos Y/O dentro de grupos) en `FilterBuilder`; persistencia real de filtros guardados; sugerencias con resaltado en `SearchBar`; reordenar etapas de `ApprovalFlow`; delegación / reasignación de aprobadores; `SplitView` con más de dos paneles y tamaño persistente.
+
+## Ampliación de cobertura — Ola 1
+
+Salida de la auditoría de cobertura (prioridad Alta). Todo es **sin frame de Figma — pendiente de validar con diseño**.
+
+### Toast (`components/Toast/`)
+
+| Pieza | Props / API | Notas |
+|---|---|---|
+| `ToastProvider` | `placement` (`bottom-right` default · `top-right` · `top-center` · `bottom-center` · `bottom-left` · `top-left`), `max` (4), `label` ("Notificaciones") | Se monta **una sola vez** en la raíz de la app. Renderiza la región `aria-live` y expone el hook. |
+| `useToast()` | `show({ type, title, message, action, duration, id, closable, onClose })`, `success/info/warning/error(message, opts)`, `dismiss(id)`, `clear()` | `show` devuelve el `id`. Mismo `id` = reemplaza el toast (para "Exportando…" → "Exportación lista"). Lanza error si falta el provider. |
+| `Toast` | `type` (info/success/error/warning), `title`, `children`, `action {label,onClick}`, `closable`, `onClose` | Pieza visual suelta; el provider la usa por dentro. |
+
+Decisiones sin referencia de Figma:
+- **Visual**: mismos tokens de color que `Alert` (franja izquierda de 3 px + fondo `subtle`) y `--elevation-2`; esquinas `--radius-md`. Ancho máx. 400 px. `z-index: 110` (sobre Dialog/Drawer, que usan 100).
+- **Duración por defecto**: success 4 s, info 5 s, warning 8 s, **error sin cierre automático** (no se pierde un mensaje de error por timeout, WCAG 2.2.1). `duration: 0` = no se cierra sola.
+- **Pausa**: el temporizador se detiene con hover o foco dentro del toast y retoma con el tiempo restante.
+- **Accesibilidad**: región `role="region"` con `aria-label`; error/warning `role="alert"`, info/success `role="status"`. `prefers-reduced-motion` reduce la animación a ~0.
+- **Apilado**: más recientes más cerca de la esquina; al superar `max` se descarta el más viejo.
+- **Uso**: confirmaciones efímeras ("Guardado", "Exportado"). Para mensajes que el usuario tiene que leer o resolver, usar `Alert` o `ConfirmDialog`, no un toast.
+
+Falta validar: posición por defecto, duraciones, si los toasts de error deben poder apilarse con otros, y si hace falta variante con barra de progreso.
+
+### Lookup (`components/Lookup/`)
+
+Selector de catálogo con búsqueda (código + denominación). Cierra el pendiente "selector con búsqueda" de 6 pantallas del kit (Producto, Envase, Ciudad, comprobantes, Tipo, Bandera), que hoy usan `Dropdown` o dos `TextField` sueltos. Compone `Dialog` + `DataGrid` (selección simple) + `TextField` + `Button`.
+
+| Prop | Notas |
+|---|---|
+| `label`, `required`, `disabled`, `placeholder`, `name`, `id` | Como el resto de los campos. `required` solo agrega el asterisco; la validación la hace la pantalla. |
+| `options` | `[{ code, label, ...extras }]`. El `code` identifica la fila. |
+| `value` | Código elegido, o `null`. |
+| `onChange(e)` | `e.target.value` = código o `null` (mismo formato que los demás campos), más `e.item` con la fila completa o `null`. |
+| `columns` | Columnas de la grilla del catálogo (default Código + Denominación). Cada `key` sale de las `options`. |
+| `error`, `helperText`, `notFoundMessage` | Error externo + mensaje; el error "Código no encontrado" lo maneja el propio campo. |
+| `dialogTitle`, `searchPlaceholder`, `clearable` | Textos del diálogo; botón para quitar la selección (default `true`). |
+| `onSearch(query)`, `loading` | Catálogo remoto: la pantalla actualiza `options`; se desactiva el filtro local. |
+
+Comportamiento: se escribe el código y al salir del campo (o Enter) se resuelve contra el catálogo y se muestra la denominación al lado; si no existe queda en error y el valor pasa a `null`. La lupa (o ↓ / F4) abre el diálogo con buscador + grilla paginada (6 por página); "Seleccionar" confirma, "Cancelar"/Esc descartan.
+
+**Cambio en un componente existente — `Dialog`**: nueva prop opcional `size` (`'sm'` 440 px, default · `'md'` 640 px · `'lg'` 880 px). Sin ella nada cambia. Se agregó porque el diálogo de 440 px no alcanza para una grilla.
+
+Decisiones sin referencia de Figma: formato del campo (código de 104 px + denominación de solo lectura + quitar + lupa en un solo control con borde), búsqueda en todas las columnas visibles sin distinguir tildes ni mayúsculas, 6 filas por página, un clic para elegir fila + botón "Seleccionar" (sin doble clic). Falta validar con diseño: el formato compacto del campo, si el diálogo debe permitir crear un registro nuevo, y selección múltiple (hoy solo simple).
+
+### DataGrid — modo servidor, totales y exportación (`components/DataGrid/`)
+
+**Modifica un componente existente.** Todo es **opcional**: sin las props nuevas el comportamiento es idéntico al anterior (verificado en las páginas de demo existentes). Sin frame de Figma — pendiente de validar con diseño.
+
+**Modo servidor / paginación**
+| Prop | Notas |
+|---|---|
+| `serverSide` | La grilla **no** filtra, ordena ni pagina: muestra `rows` tal cual (ya es la página actual). Los filtros de columna necesitan `col.filterOptions` (con solo la página no se pueden deducir). |
+| `totalRows` | Total de filas en el servidor (para "1–10 de 240" y el número de páginas). |
+| `onQueryChange({ page, pageSize, sort, search, filters })` | **Una sola** llamada por cada cambio de página, tamaño, orden, filtro o búsqueda (la búsqueda espera 300 ms sin teclear en modo servidor). Buscar, ordenar o filtrar vuelve a la página 1 sin una segunda llamada. También funciona en modo cliente. |
+| `pageSizeOptions`, `onPageSizeChange(n)` | Muestra el selector "Filas por página" en el pie. `pageSize` pasa a ser el valor inicial. |
+| `page`, `onPageChange(p)` | Página controlada (opcional; sin `page` la grilla la maneja sola). |
+
+**Fila de totales**: `col.summary` = `'sum' · 'avg' · 'min' · 'max' · 'count' · (rows) => valor`, y `col.summaryFormat(v)`. Se calcula sobre **todas las filas filtradas** (no solo la página); `summaryScope="page"` lo limita a la página. En modo servidor se pasan los valores ya calculados en `totals={{ [key]: valor }}` (si faltan, se calcula sobre la página y la etiqueta dice "Total de la página"). `totalsLabel` cambia el texto ("Total"). Con `maxHeight` la fila queda fija abajo.
+
+**Exportación**: `exportable` = `true` o `{ formats, filename, delimiter, onExport }`. Agrega el botón "Exportar" a la barra (un solo formato = botón directo; varios = menú).
+- Sin `onExport` y en modo cliente: **CSV real en el navegador** con todas las filas filtradas y ordenadas y las columnas visibles (`col.exportable === false` la excluye, `col.exportValue(row)` cambia el valor). Lleva BOM UTF-8 y separador `;`.
+- Con `onExport(format, { columns, rows, query })`: lo resuelve la pantalla (obligatorio en modo servidor y para cualquier formato que no sea CSV, como Excel). Puede devolver una promesa y el botón queda en carga. La grilla no muestra mensajes de éxito/error: usar `useToast()` desde la pantalla.
+
+Decisiones sin referencia de Figma: separador `;` por defecto (el de Excel en español), 300 ms de espera en la búsqueda del servidor, "Filas por página" como `<select>` nativo en el pie, fila de totales con borde superior de 2 px y negrita.
+Falta validar con diseño / decidir: formato de números en el CSV (hoy sale con punto decimal, que Excel en español puede leer como texto — conviene definir si se exporta crudo o formateado), exportación a Excel real (requiere una librería; hoy solo vía `onExport`), y si los totales deben mostrarse también arriba.
