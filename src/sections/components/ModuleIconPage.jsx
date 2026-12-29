@@ -200,13 +200,12 @@ export default function ModuleIconPage() {
   return (
     <section className="tokSection docPage">
       <h1>Module icon</h1>
+      <p className="homeDesc">{DESCRIPTION}</p>
       <Tabs items={TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && (
           <>
             <div className="tokGroup">
-              <h2>Descripción</h2>
-              <p className="typeDesc a11yText">{DESCRIPTION}</p>
               <div className="demo demoHero demoHeroTall"><ModuleIcon icon="icon-gear" accent="violet" /></div>
             </div>
             {SPEC_SECTIONS.map((t) => (

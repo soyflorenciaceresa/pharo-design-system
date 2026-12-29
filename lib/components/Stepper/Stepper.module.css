@@ -1,25 +1,31 @@
-/* Stepper — Sin frame de Figma. */
-.list { display: flex; gap: var(--spacing-md); margin: 0; padding: 0; list-style: none; font-family: var(--font-family-base); }
-.vertical { flex-direction: column; }
-.step { position: relative; display: flex; align-items: flex-start; gap: var(--spacing-sm); flex: 1; min-width: 0; }
-.vertical .step { flex: none; }
+/* Stepper — Sin frame de Figma. Diseño tomado de una referencia visual aportada por el equipo. */
+.list { display: flex; margin: 0; padding: 0; list-style: none; font-family: var(--font-family-base); }
+.step { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; gap: var(--spacing-sm); min-width: 0; text-align: center; }
 .marker {
+  position: relative; z-index: 1;
   display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 24px; height: 24px; box-sizing: border-box;
+  width: 28px; height: 28px; box-sizing: border-box;
   border-radius: var(--radius-full);
-  border: var(--border-width-default) solid var(--color-border-default);
+  border: 3px solid var(--color-border-default);
   background: var(--color-surface-default);
-  color: var(--color-text-secondary);
+  color: var(--color-text-disabled);
   font-size: var(--font-size-label); font-weight: var(--font-weight-semibold);
 }
-.text { display: flex; flex-direction: column; min-width: 0; }
-.label { font-size: var(--font-size-body); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
-.desc { font-size: var(--font-size-label); color: var(--color-text-secondary); }
+/* Conector: del centro de este marcador al centro del siguiente. */
+.line { position: absolute; top: 12px; left: 50%; width: 100%; height: 4px; background: var(--color-border-default); }
+.text { display: flex; flex-direction: column; min-width: 0; max-width: 100%; padding: 0 var(--spacing-xs); overflow-wrap: break-word; }
+.label { font-size: var(--font-size-body); font-weight: var(--font-weight-semibold); color: var(--color-text-default); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.current .marker { background: var(--color-primary-default); border-color: var(--color-primary-default); color: var(--color-white); }
-.current .label { color: var(--color-text-default); }
-.complete .marker { background: var(--color-primary-subtle); border-color: var(--color-primary-default); color: var(--color-primary-default); }
-.complete .label { color: var(--color-text-default); }
-.error .marker { background: var(--color-danger-default); border-color: var(--color-danger-default); color: var(--color-white); }
+.complete .marker { background: var(--color-accent-indigo); border-color: var(--color-accent-indigo); color: var(--color-white); }
+.complete .line { background: var(--color-accent-indigo); }
+.current .marker { border-color: var(--color-accent-indigo); color: var(--color-accent-indigo); box-shadow: 0 0 0 4px var(--color-accent-indigo-subtle); }
+.upcoming .label { color: var(--color-text-disabled); }
+.error .marker { border-color: var(--color-danger-default); color: var(--color-danger-default); }
 .error .label { color: var(--color-danger-default); }
+
+.vertical { flex-direction: column; }
+.vertical .step { flex: none; flex-direction: row; align-items: flex-start; text-align: left; padding-bottom: var(--spacing-lg); }
+.vertical .step:last-child { padding-bottom: 0; }
+.vertical .line { top: 14px; bottom: -14px; left: 12px; width: 4px; height: auto; }
+.vertical .text { padding-top: var(--spacing-xs); }

@@ -18,6 +18,8 @@ export default function CardOverview() {
   return (
     <section className="tokSection docPage">
       <h1>Overview</h1>
+      <p className="homeDesc">La card agrupa información relacionada en un contenedor, para leerla o acceder a ella de un vistazo.</p>
+      <div className="homeDivider" role="separator" />
       <div className="tokGroup">
         <h2>Tipos</h2>
         <div className="demo demoHero demoHeroTall cardTypes">

@@ -17,11 +17,15 @@ function IconSlot({ icon }) {
   );
 }
 
-const VARIANTS = ['primary', 'secondary', 'tertiary', 'destructive'];
+const VARIANTS = ['primary', 'secondary', 'tertiary'];
 const SIZES = ['sm', 'md', 'lg'];
 
+// `destructive` (boolean, sin frame de Figma): modificador rojo para acciones que borran o no se pueden deshacer. Se combina con
+// la jerarquía: primary → rojo sólido, secondary → borde y texto rojos, tertiary → solo texto rojo.
+// `variant="destructive"` sigue funcionando como alias deprecado de `variant="primary" destructive`.
 export default function Button({
   variant = 'primary',
+  destructive = false,
   size = 'md',
   loading = false,
   iconStart,
@@ -34,10 +38,13 @@ export default function Button({
   className,
   ...rest
 }) {
+  const legacyDestructive = variant === 'destructive';
   if (import.meta.env.DEV) {
-    if (!VARIANTS.includes(variant)) console.warn(`Button: variant "${variant}" no existe; usá 'primary', 'secondary', 'tertiary' o 'destructive'.`);
+    if (legacyDestructive) console.warn('Button: variant="destructive" está deprecado; usá destructive (con variant primary, secondary o tertiary).');
+    else if (!VARIANTS.includes(variant)) console.warn(`Button: variant "${variant}" no existe; usá 'primary', 'secondary' o 'tertiary' (y destructive para acciones destructivas).`);
     if (iconOnly && !rest['aria-label'] && !rest['aria-labelledby']) console.warn('Button: iconOnly requiere aria-label (el botón no tiene texto visible).');
   }
+  const isDestructive = destructive || legacyDestructive;
   const safeVariant = VARIANTS.includes(variant) ? variant : 'primary';
   const safeSize = SIZES.includes(size) ? size : 'md';
   // loading: mantiene el ancho (el contenido queda invisible bajo el spinner), bloquea clicks y avisa con aria-busy.
@@ -62,14 +69,14 @@ export default function Button({
   // Si navega a otra URL, <a> con los mismos estilos (handoff 605:91, "Como link").
   if (href && !disabled && !loading) {
     return (
-      <a href={href} className={classes} {...rest}>
+      <a href={href} className={classes} data-destructive={isDestructive || undefined} {...rest}>
         {content}
       </a>
     );
   }
 
   return (
-    <button type={type} className={classes} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
+    <button type={type} className={classes} data-destructive={isDestructive || undefined} disabled={disabled || loading} aria-busy={loading || undefined} {...rest}>
       {content}
     </button>
   );

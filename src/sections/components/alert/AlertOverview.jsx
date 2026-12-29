@@ -23,7 +23,8 @@ export default function AlertOverview() {
   return (
     <section className="tokSection docPage">
       <h1>Overview</h1>
-      <p className="typeDesc">Mensaje contextual que informa un resultado o un estado sin interrumpir lo que la persona está haciendo.</p>
+      <p className="homeDesc">Mensaje contextual que informa un resultado o un estado sin interrumpir lo que la persona está haciendo.</p>
+      <div className="homeDivider" role="separator" />
       <div className="tokGroup">
         <h2>Tipos</h2>
         <div className="demo demoHero demoHeroTall">

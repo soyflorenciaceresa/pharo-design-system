@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import Button from '@kit/components/Button/Button.jsx';
-import { Icon } from '@kit/icons/icons.jsx';
 import Tabs from '@kit/components/Tabs/Tabs.jsx';
 import { MeasureFigure } from '../Button.jsx';
 import DocGrid from '../../../lib/DocGrid.jsx';
@@ -47,17 +46,19 @@ const STATES = [
   ['pressed', 'Pressed'],
   ['focus', 'Focus'],
   ['disabled', 'Disabled'],
+  ['loading', 'Loading'],
 ];
 const SIMULATED = { hover: 'sim-hover', pressed: 'sim-pressed', focus: 'sim-focus' };
 
-// Cinco estados de un tipo. Hover, pressed y focus se simulan con estilos de la documentación (no son props).
+// Seis estados de un tipo. Hover, pressed y focus se simulan con estilos de la documentación (no son props); Loading es la prop
+// `loading` (sin frame de Figma): mantiene el ancho, muestra un spinner y bloquea los clics mientras se procesa.
 function StatesBox({ variant }) {
   return (
     <>
       <div className="demo demoHero demoHeroTall">
         {STATES.map(([state], i) => (
           <div key={state} className="heroItem">
-            <Button variant={variant} disabled={state === 'disabled'} className={SIMULATED[state]} tabIndex={-1}>Button</Button>
+            <Button variant={variant} disabled={state === 'disabled'} loading={state === 'loading'} className={SIMULATED[state]} tabIndex={-1}>Button</Button>
             <span className="numMark">{i + 1}</span>
           </div>
         ))}
@@ -119,25 +120,20 @@ function AnatomyBox({ variant }) {
   );
 }
 
-// Tamaños: hoy solo existe Medium; Small y Large se marcan con una cruz (no disponibles).
+// Tamaños: Small, Medium (default) y Large. Medium viene del diseño de Figma; Small y Large se agregaron en código sin frame
+// de Figma (pendientes de validar con diseño). La página solo lista los nombres; la API (`size="sm|md|lg"`) está en el CLAUDE.md.
 function SizeBox({ variant }) {
   const sizes = [
-    { name: 'Small', available: false },
-    { name: 'Medium', available: true },
-    { name: 'Large', available: false },
+    { name: 'Small', size: 'sm' },
+    { name: 'Medium', size: 'md' },
+    { name: 'Large', size: 'lg' },
   ];
   return (
     <>
       <div className="demo demoHero demoHeroTall">
         {sizes.map((sz, i) => (
           <div key={sz.name} className="heroItem">
-            {sz.available ? (
-              <Button variant={variant} tabIndex={-1}>Button</Button>
-            ) : (
-              <span className="sizeCross" role="img" aria-label={`${sz.name}: no disponible`}>
-                <Icon name="icon-close" size={20} />
-              </span>
-            )}
+            <Button variant={variant} size={sz.size} tabIndex={-1}>Button</Button>
             <span className="numMark">{i + 1}</span>
           </div>
         ))}
@@ -151,7 +147,44 @@ function SizeBox({ variant }) {
   );
 }
 
-// Medidas del botón (tamaño único, md): solo las figuras de cotas.
+// Destructive: modificador rojo (prop `destructive`) para acciones que borran o no se pueden deshacer. Se combina con la jerarquía de
+// cada tipo. Sin frame de Figma.
+const DESTRUCTIVE_DESC = {
+  primary: 'Rojo sólido. Va en el paso final que confirma la acción, por ejemplo dentro de un diálogo de confirmación.',
+  secondary: 'Borde y texto rojos sobre fondo blanco. Para acciones destructivas que no son el paso final.',
+  tertiary: 'Solo texto rojo. Para acciones destructivas de baja jerarquía, como "Eliminar" en una fila de tabla.',
+};
+function DestructiveBox({ variant }) {
+  const items = [
+    { name: 'Sin ícono', node: <Button variant={variant} destructive tabIndex={-1}>Eliminar</Button> },
+    { name: 'Con ícono', node: <Button variant={variant} destructive iconStart="icon-close" tabIndex={-1}>Eliminar</Button> },
+    { name: 'Loading', node: <Button variant={variant} destructive loading tabIndex={-1}>Eliminando</Button> },
+    { name: 'Disabled', node: <Button variant={variant} destructive disabled tabIndex={-1}>Eliminar</Button> },
+  ];
+  return (
+    <>
+      <p className="typeDesc" style={{ display: 'block', marginBottom: 'var(--spacing-md)' }}>
+        Modificador <code>destructive</code>, sin frame de Figma (propuesta a validar con diseño). {DESTRUCTIVE_DESC[variant]} Hover y pressed
+        oscurecen el rojo base porque todavía no hay tokens para esos estados.
+      </p>
+      <div className="demo demoHero demoHeroTall">
+        {items.map((it, i) => (
+          <div key={it.name} className="heroItem">
+            {it.node}
+            <span className="numMark">{i + 1}</span>
+          </div>
+        ))}
+      </div>
+      <ul className="typeList">
+        {items.map((it, i) => (
+          <li key={it.name}><span className="numMark numMarkSm">{i + 1}</span>{it.name}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+// Medidas del botón (tamaño md, el de Figma): solo las figuras de cotas.
 function MeasuresBox({ variant }) {
   return (
     <div className="demo demoHero measureBox">
@@ -224,10 +257,10 @@ function TokensGrid({ variant }) {
 const DESCRIPTION = {
   primary: 'Acción principal de la vista. Se destaca con un fondo azul sólido y se usa una sola vez por vista o sección.',
   secondary: 'Acción secundaria que acompaña a la principal. Tiene fondo blanco y borde azul, para no competir con el botón sólido.',
-  tertiary: 'Acción terciaria o de baja jerarquía. No tiene fondo ni borde en reposo, por lo que no compite con las demás acciones.',
+  tertiary: 'Acción terciaria o de baja jerarquía. No tiene fondo ni borde en reposo, por lo que no compite con las demás acciones. Solo ícono, es el botón de grillas, cards y listas para acciones como ver, editar o eliminar.',
 };
 
-const SPEC_SECTIONS = ['Anatomía', 'Estados', 'Size', 'Medidas', 'Buenas prácticas', 'Tokens'];
+const SPEC_SECTIONS = ['Anatomía', 'Estados', 'Size', 'Destructive', 'Medidas', 'Buenas prácticas', 'Tokens'];
 
 // Página de un tipo de botón (Primary, Secondary, Tertiary): título + pestañas. Los paneles quedan vacíos por ahora.
 export default function ButtonTypePage({ title, variant }) {
@@ -235,14 +268,11 @@ export default function ButtonTypePage({ title, variant }) {
   return (
     <section className="tokSection docPage">
       <h1>{title}</h1>
+      <p className="homeDesc">{DESCRIPTION[variant]}</p>
       <Tabs items={TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && (
           <>
-            <div className="tokGroup">
-              <h2>Descripción</h2>
-              <p className="typeDesc">{DESCRIPTION[variant]}</p>
-            </div>
             <div className="tokGroup">
               <h2>Variantes</h2>
               <VariantsBox variant={variant} />
@@ -253,6 +283,7 @@ export default function ButtonTypePage({ title, variant }) {
                 {t === 'Anatomía' && <AnatomyBox variant={variant} />}
                 {t === 'Estados' && <StatesBox variant={variant} />}
                 {t === 'Size' && <SizeBox variant={variant} />}
+                {t === 'Destructive' && <DestructiveBox variant={variant} />}
                 {t === 'Medidas' && <MeasuresBox variant={variant} />}
                 {t === 'Buenas prácticas' && <ButtonBestPractices variant={variant} />}
                 {t === 'Tokens' && <TokensGrid variant={variant} />}

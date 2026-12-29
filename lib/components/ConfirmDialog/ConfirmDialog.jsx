@@ -13,8 +13,8 @@ export default function ConfirmDialog({ open, title, message, children, confirmL
       onClose={loading ? undefined : onCancel}
       footer={(
         <>
+          <Button destructive={destructive} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
           <Button variant="secondary" onClick={onCancel} disabled={loading}>{cancelLabel}</Button>
-          <Button variant={destructive ? 'destructive' : 'primary'} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
         </>
       )}
     >

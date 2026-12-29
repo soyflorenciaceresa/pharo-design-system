@@ -1,4 +1,5 @@
-import IconButton from '../IconButton/IconButton.jsx';
+import Button from '../Button/Button.jsx';
+import Tooltip from '../Tooltip/Tooltip.jsx';
 import styles from './DetailPanel.module.css';
 
 function cx(...classes) {
@@ -20,7 +21,7 @@ export default function DetailPanel({ title, subtitle, actions, onClose, footer,
         </div>
         <div className={styles.actions}>
           {actions}
-          {onClose && <IconButton icon="bi-x-lg" label="Cerrar detalle" size="sm" onClick={onClose} />}
+          {onClose && <Tooltip content="Cerrar detalle"><Button variant="tertiary" iconOnly iconStart="bi-x-lg" aria-label="Cerrar detalle" size="sm" onClick={onClose} /></Tooltip>}
         </div>
       </header>
       <div className={styles.body}>{children}</div>

@@ -157,13 +157,12 @@ export default function EmptyStatePage() {
   return (
     <section className="tokSection docPage">
       <h1>Empty state</h1>
+      <p className="homeDesc">{DESCRIPTION}</p>
       <Tabs items={TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && (
           <>
             <div className="tokGroup">
-              <h2>Descripción</h2>
-              <p className="typeDesc a11yText">{DESCRIPTION}</p>
               <div className="demo demoHero demoHeroTall">
                 <div className="esBox"><EmptyState title="Todavía no hay actividad" description="Cuando empieces a trabajar, vas a ver acá tus últimas acciones." action={{ label: 'Empezar', onClick: noop }} /></div>
               </div>

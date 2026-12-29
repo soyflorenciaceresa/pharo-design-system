@@ -574,6 +574,8 @@ export default function ButtonDoc() {
   return (
     <section className="tokSection docPage">
       <h1>Overview</h1>
+      <p className="homeDesc">El botón ejecuta una acción. Su tipo indica la importancia de la acción dentro de la pantalla.</p>
+      <div className="homeDivider" role="separator" />
       <Overview />
     </section>
   );

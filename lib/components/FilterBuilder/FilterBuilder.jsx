@@ -1,8 +1,8 @@
 import Button from '../Button/Button.jsx';
-import IconButton from '../IconButton/IconButton.jsx';
 import TextField from '../Input/TextField/TextField.jsx';
 import Dropdown from '../Input/Dropdown/Dropdown.jsx';
 import SegmentedControl from '../SegmentedControl/SegmentedControl.jsx';
+import Tooltip from '../Tooltip/Tooltip.jsx';
 import styles from './FilterBuilder.module.css';
 
 // Etapa 4 (sin frame de Figma — pendiente de validar con diseño). Filtro avanzado: reglas "campo · operador · valor" que el
@@ -90,7 +90,7 @@ export default function FilterBuilder({ fields, value, onChange, onApply, onClea
                   ? <Dropdown label={i === 0 ? 'Valor' : undefined} aria-label={`Valor de la regla ${i + 1}`} placeholder="Elegir…" options={f.options ?? []} value={r.value} onChange={(e) => setRule(r.id, { value: e.target.value })} />
                   : <TextField label={i === 0 ? 'Valor' : undefined} aria-label={`Valor de la regla ${i + 1}`} placeholder="Valor" type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} value={r.value} onChange={(e) => setRule(r.id, { value: e.target.value })} />
               )}
-              <IconButton icon="bi-trash" label={`Quitar regla ${i + 1}`} size="sm" onClick={() => update({ rules: rules.filter((x) => x.id !== r.id) })} />
+              <Tooltip content={`Quitar regla ${i + 1}`}><Button variant="tertiary" iconOnly iconStart="bi-trash" aria-label={`Quitar regla ${i + 1}`} size="sm" onClick={() => update({ rules: rules.filter((x) => x.id !== r.id) })} /></Tooltip>
             </li>
           );
         })}

@@ -17,8 +17,8 @@ export default function FilePreview({ open, file, onClose, onDownload }) {
       onClose={onClose}
       footer={
         <>
-          {onDownload && <Button variant="secondary" iconStart="bi-download" onClick={() => onDownload(file)}>Descargar</Button>}
           <Button onClick={onClose}>Cerrar</Button>
+          {onDownload && <Button variant="secondary" iconStart="bi-download" onClick={() => onDownload(file)}>Descargar</Button>}
         </>
       }
     >

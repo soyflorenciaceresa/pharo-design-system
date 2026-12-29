@@ -302,15 +302,15 @@ export default function CardTypePage({ title, kind }) {
   return (
     <section className="tokSection docPage">
       <h1>{title}</h1>
+      <p className="homeDesc">{cfg.description}</p>
       <Tabs items={TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && sections.map((t) => (
           <div key={t} className="tokGroup">
-            <h2>{t}</h2>
+            {t !== 'Descripción' && <h2>{t}</h2>}
             {PENDING.includes(t) && <Pending />}
             {t === 'Descripción' && (
               <>
-                <p className="typeDesc">{cfg.description}</p>
                 <div className="demo demoHero demoHeroTall"><div style={{ width: cfg.width }}>{cfg.sample({})}</div></div>
               </>
             )}

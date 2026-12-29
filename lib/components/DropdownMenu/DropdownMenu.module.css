@@ -1,4 +1,4 @@
-/* Menu (dropdown menu) — Sin frame de Figma. */
+/* DropdownMenu — Sin frame de Figma. */
 .root { position: relative; display: inline-flex; }
 .list {
   position: absolute; z-index: 1000;

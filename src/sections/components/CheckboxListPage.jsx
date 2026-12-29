@@ -1,3 +1,5 @@
+import Pair from '../../lib/BestPracticePair.jsx';
+import Checkbox from '@kit/components/Checkbox/Checkbox.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Tabs from '@kit/components/Tabs/Tabs.jsx';
 import CheckboxList from '@kit/components/CheckboxList/CheckboxList.jsx';
@@ -145,7 +147,42 @@ const RESOURCES = [
 // Las secciones sin información (buenas prácticas) quedan solo con el título.
 const SPEC_SECTIONS = ['Anatomía', 'Estados', 'Columnas', 'Medidas', 'Buenas prácticas', 'Tokens'];
 // Secciones que todavía no están documentadas: muestran un aviso en lugar de quedar con el título solo.
-const PENDING = ['Buenas prácticas'];
+const PENDING = [];
+
+const OPTS = ['Puerto Norte', 'Del Sur Logística', 'Terminal Rosario', 'Terminal Quequén', 'Muelle Zárate', 'Muelle Campana', 'Puerto Ramallo', 'Puerto San Lorenzo'];
+const Sample = ({ items, checked = [] }) => (
+  <div className="bpList">
+    {items.map((l) => <Checkbox key={l} label={l} checked={checked.includes(l)} onChange={() => {}} />)}
+  </div>
+);
+
+function ListBestPractices() {
+  return (
+    <>
+      <Pair
+        title="Cuándo usarla"
+        good={<Sample items={OPTS.slice(0, 3)} checked={[OPTS[0], OPTS[2]]} />}
+        bad={<Sample items={['Activar notificaciones']} />}
+        goodText="Usala para elegir varias opciones de una misma categoría."
+        badText="Para una sola opción de sí o no alcanza con un Checkbox."
+      />
+      <Pair
+        title="Orden"
+        good={<Sample items={['Muelle Campana', 'Muelle Zárate', 'Puerto Ramallo']} />}
+        bad={<Sample items={['Puerto Ramallo', 'Muelle Campana', 'Muelle Zárate']} />}
+        goodText="Ordená las opciones con un criterio claro, como el alfabético."
+        badText="Un orden al azar obliga a leer toda la lista."
+      />
+      <Pair
+        title="Texto"
+        good={<Sample items={['Puerto Norte', 'Terminal Rosario']} />}
+        bad={<Sample items={['Quiero operar en Puerto Norte', 'También en la terminal de Rosario']} />}
+        goodText="Nombrá cada opción con pocas palabras y de la misma forma."
+        badText="Las frases largas y distintas cuestan comparar."
+      />
+    </>
+  );
+}
 
 function A11yTab() {
   return (
@@ -176,6 +213,26 @@ function A11yTab() {
         </ul>
       </div>
       <div className="tokGroup">
+        <h2>Indicador de foco</h2>
+        <p className="typeDesc a11yText">El de cada Checkbox: anillo de 2px alrededor de la caja, solo con teclado.</p>
+      </div>
+      <div className="tokGroup">
+        <h2>Etiquetado</h2>
+        <p className="typeDesc a11yText">Cada caja tiene su label asociado, y hacer clic en el texto la marca. El conjunto necesita un título que lo nombre.</p>
+      </div>
+      <div className="tokGroup">
+        <h2>Estado deshabilitado</h2>
+        <p className="typeDesc a11yText">Las opciones deshabilitadas salen del orden de Tab y se ven atenuadas.</p>
+      </div>
+      <div className="tokGroup">
+        <h2>Área táctil</h2>
+        <p className="typeDesc a11yText">Caja de 20×20 px más el label, ambos clicables. No hay un área mínima de 44×44 en táctil: es un pendiente.</p>
+      </div>
+      <div className="tokGroup">
+        <h2>Contraste</h2>
+        <p className="typeDesc a11yText">Los mismos valores que Checkbox: texto 16.99:1 y caja marcada 5.17:1. El borde sin marcar (1.26:1) no llega a 3:1.</p>
+      </div>
+      <div className="tokGroup">
         <h2>Pendientes</h2>
         <ul className="typeList">
           <li>La lista no está dentro de un <code>role="group"</code> con nombre: el lector no anuncia a qué grupo pertenecen las opciones. Conviene envolverla en un grupo con <code>aria-label</code> o <code>fieldset</code> y <code>legend</code>.</li>
@@ -192,13 +249,12 @@ export default function CheckboxListPage() {
   return (
     <section className="tokSection docPage">
       <h1>Checkbox list</h1>
+      <p className="homeDesc">{DESCRIPTION}</p>
       <Tabs items={TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && (
           <>
             <div className="tokGroup">
-              <h2>Descripción</h2>
-              <p className="typeDesc a11yText">{DESCRIPTION}</p>
               <div className="demo demoHero demoHeroTall"><Interactive /></div>
             </div>
             {SPEC_SECTIONS.map((t) => (
@@ -214,6 +270,7 @@ export default function CheckboxListPage() {
                     rows={MEASURES.map(([a, b]) => ({ a, b }))}
                   />
                 )}
+                {t === 'Buenas prácticas' && <ListBestPractices />}
                 {t === 'Tokens' && <TokensGrid />}
               </div>
             ))}

@@ -4,7 +4,7 @@ import MeasureStage from '../../lib/MeasureStage.jsx';
 import DocGrid from '../../lib/DocGrid.jsx';
 import ResourcesGrid from './button/ResourcesGrid.jsx';
 import TokenValue from './button/TokenValue.jsx';
-import Pending from '../../lib/Pending.jsx';
+import Pair from '../../lib/BestPracticePair.jsx';
 
 const PAGE_TABS = [
   { id: 'spec', label: 'Spec' },
@@ -34,6 +34,71 @@ const STATES = [
   { name: 'Active', node: <div className="tabsDemo tabsDemoSm"><Tabs items={ITEMS.slice(0, 1)} value="a" /></div> },
   { name: 'Focus', node: <div className="tabsDemo tabsDemoSm sim-focus-tab"><Tabs items={ITEMS.slice(0, 1)} value="" /></div> },
 ];
+
+// Variantes: horizontal (por defecto) y vertical. Cada ejemplo se puede usar.
+function Variant({ name, n, ...props }) {
+  const [v, setV] = useState('a');
+  return (
+    <div className="heroItem">
+      <Tabs items={ITEMS.slice(0, 2)} value={v} onChange={setV} aria-label={name} {...props} />
+      <span className="numMark">{n}</span>
+    </div>
+  );
+}
+const VARIANTS = [
+  { name: 'Horizontal (por defecto)', props: {} },
+  { name: 'Vertical (orientation="vertical")', props: { orientation: 'vertical' } },
+];
+
+// Cuándo usar cada variante. Horizontal es la opción por defecto; vertical es la excepción.
+const USAGE = [
+  { variant: 'Horizontal (por defecto)', when: 'En casi todos los casos: hasta 5 pestañas con nombres cortos que entran en una fila. Por ejemplo, Empresas / Perfiles / Roles dentro de un formulario.' },
+  { variant: 'Vertical', when: 'Cuando son 6 o más secciones o los nombres son largos, y la pantalla es ancha. Por ejemplo, las secciones de una configuración.' },
+];
+
+function VariantsBox() {
+  return (
+    <>
+      <p className="typeDesc a11yText">Usá la horizontal. Pasá a la vertical solo si las pestañas no entran en una fila y sobra ancho. En pantallas angostas, siempre horizontal.</p>
+      <div className="demo demoHero demoHeroTall" style={{ flexDirection: 'column', alignItems: 'center' }}>
+        {VARIANTS.map((v, i) => <Variant key={v.name} name={v.name} n={i + 1} {...v.props} />)}
+      </div>
+      <ul className="typeList">
+        {VARIANTS.map((v, i) => (
+          <li key={v.name}><span className="numMark numMarkSm">{i + 1}</span>{v.name}</li>
+        ))}
+      </ul>
+      <DocGrid columns={[{ key: 'variant', label: 'Variante', width: 180 }, { key: 'when', label: 'Cuándo usarla' }]} rows={USAGE} />
+    </>
+  );
+}
+
+const Sample = ({ labels, vertical }) => (
+  <Tabs orientation={vertical ? 'vertical' : 'horizontal'} items={labels.map((l) => ({ id: l, label: l }))} value={labels[0]} onChange={() => {}} />
+);
+const SHORT = ['Datos', 'Contactos'];
+const MANY = ['General', 'Usuarios', 'Permisos', 'Correo', 'Integraciones', 'Auditoría'];
+
+function BestPractices() {
+  return (
+    <>
+      <Pair
+        title="Pocas secciones"
+        good={<Sample labels={SHORT} />}
+        bad={<Sample labels={SHORT} vertical />}
+        goodText="Con pocas pestañas cortas, usá la horizontal."
+        badText="La vertical le quita ancho al contenido sin ganar nada."
+      />
+      <Pair
+        title="Muchas secciones"
+        good={<Sample labels={MANY} vertical />}
+        bad={<div style={{ zoom: 0.6 }}><Sample labels={MANY} /></div>}
+        goodText="Con 6 o más, la vertical las muestra todas."
+        badText="En una fila quedan apretadas o se salen de la pantalla."
+      />
+    </>
+  );
+}
 
 function NumberedBox({ items }) {
   return (
@@ -84,7 +149,7 @@ function AnatomyBox() {
     <>
       <div className="demo demoHero anatomyFig">
         <figure className="anatCol">
-          <div className="anatStage" style={{ width: 420, margin: '64px 48px' }} ref={stage}>
+          <div className="anatStage" style={{ width: '100%', maxWidth: 340, margin: '64px 0' }} ref={stage}>
             <Static />
             {g && (
               <>
@@ -109,7 +174,7 @@ function AnatomyBox() {
 function MeasureBox() {
   return (
     <MeasureStage
-      zoom={2}
+      zoom={1.4}
       build={(w, { rel, box, tag }) => {
         const tabs = w.querySelectorAll('[role="tab"]');
         const t1 = rel(tabs[0]);
@@ -163,22 +228,19 @@ const RESOURCES = [
   { type: 'Implementación', label: 'Ver en GitHub', href: 'https://github.com/soyflorenciaceresa/pharo-design-system/blob/main/lib/components/Tabs/Tabs.jsx', status: 'Disponible' },
 ];
 
-const SPEC_SECTIONS = ['Anatomía', 'Estados', 'Medidas', 'Buenas prácticas', 'Tokens'];
-// Secciones que todavía no están documentadas: muestran un aviso en lugar de quedar con el título solo.
-const PENDING = ['Buenas prácticas'];
+const SPEC_SECTIONS = ['Variantes', 'Anatomía', 'Estados', 'Medidas', 'Buenas prácticas', 'Tokens'];
 
 export default function TabsPage() {
   const [tab, setTab] = useState('spec');
   return (
     <section className="tokSection docPage">
       <h1>Tabs</h1>
+      <p className="homeDesc">{DESCRIPTION}</p>
       <Tabs items={PAGE_TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && (
           <>
             <div className="tokGroup">
-              <h2>Descripción</h2>
-              <p className="typeDesc">{DESCRIPTION}</p>
               <div className="demo demoHero demoHeroTall">
                 <Interactive />
               </div>
@@ -186,7 +248,8 @@ export default function TabsPage() {
             {SPEC_SECTIONS.map((t) => (
               <div key={t} className="tokGroup">
                 <h2>{t}</h2>
-                {PENDING.includes(t) && <Pending />}
+                {t === 'Buenas prácticas' && <BestPractices />}
+                {t === 'Variantes' && <VariantsBox />}
                 {t === 'Anatomía' && <AnatomyBox />}
                 {t === 'Estados' && <NumberedBox items={STATES} />}
                 {t === 'Medidas' && <MeasureBox />}
@@ -196,9 +259,33 @@ export default function TabsPage() {
           </>
         )}
         {tab === 'develop' && (
+          <>
+            <div className="tokGroup">
+              <h2>Código</h2>
+              <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><code>{`import Tabs from '@pharo/design-system/components/Tabs/Tabs.jsx';
+
+<Tabs
+  aria-label="Detalle"
+  items={[{ id: 'datos', label: 'Datos generales' }, { id: 'docs', label: 'Documentos' }]}
+  value={tab}
+  onChange={setTab}               // recibe el id
+  orientation="horizontal"        // o "vertical"
+/>`}</code></pre>
+            </div>
+            <div className="tokGroup">
+              <h2>Resources</h2>
+              <ResourcesGrid rows={RESOURCES} />
+            </div>
+          </>
+        )}
+        {tab === 'accessibility' && (
           <div className="tokGroup">
-            <h2>Resources</h2>
-            <ResourcesGrid rows={RESOURCES} />
+            <h2>Interacción con teclado</h2>
+            <ul className="typeList">
+              <li>Tab entra en la pestaña activa y sale de la lista.</li>
+              <li>Las flechas pasan de una pestaña a otra y la activan: izquierda y derecha, o arriba y abajo si es vertical.</li>
+              <li>Inicio y Fin saltan a la primera y a la última.</li>
+            </ul>
           </div>
         )}
       </div>

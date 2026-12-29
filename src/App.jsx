@@ -66,6 +66,14 @@ import HomeTemplatePage from './sections/templates/HomePage.jsx';
 import ChatTemplatePage from './sections/templates/ChatPage.jsx';
 import MaestrosTemplatePage from './sections/templates/MaestrosPage.jsx';
 import Changelog from './sections/Changelog.jsx';
+import ContextMenuPage from './sections/components/ContextMenuPage.jsx';
+import DropdownMenuPage from './sections/components/DropdownMenuPage.jsx';
+import StepperPage from './sections/components/StepperPage.jsx';
+import PaginationPage from './sections/components/PaginationPage.jsx';
+import SegmentedControlPage from './sections/components/selection/SegmentedControlPage.jsx';
+import SwitchPage from './sections/components/selection/SwitchPage.jsx';
+import RadioPage from './sections/components/selection/RadioPage.jsx';
+import ButtonGroupPage from './sections/components/ButtonGroupPage.jsx';
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview', icon: 'bi-house-door', Component: Overview },
@@ -111,9 +119,7 @@ const SECTIONS = [
           { id: 'components/button/primary', label: 'Button: Primary', Component: PrimaryButton },
           { id: 'components/button/secondary', label: 'Button: Secondary', Component: SecondaryButton },
           { id: 'components/button/tertiary', label: 'Button: Tertiary', Component: TertiaryButton },
-          { id: 'components/button/extensions', label: 'Button: Sizes, destructive & loading', Component: demoPage('button-ext') },
-          { id: 'components/icon-button', label: 'Icon button', Component: demoPage('icon-button') },
-          { id: 'components/button-group', label: 'Button group', Component: demoPage('button-group') },
+          { id: 'components/button-group', label: 'Button group', Component: ButtonGroupPage },
           { id: 'components/toggle-button', label: 'Toggle button', Component: ToggleButtonPage },
         ],
       },
@@ -148,9 +154,9 @@ const SECTIONS = [
         children: [
           { id: 'components/checkbox', label: 'Checkbox', Component: CheckboxPage },
           { id: 'components/checkbox-list', label: 'Checkbox list', Component: CheckboxListPage },
-          { id: 'components/radio', label: 'Radio', Component: demoPage('radio') },
-          { id: 'components/switch', label: 'Switch', Component: demoPage('switch') },
-          { id: 'components/segmented-control', label: 'Segmented control', Component: demoPage('segmented') },
+          { id: 'components/radio', label: 'Radio', Component: RadioPage },
+          { id: 'components/switch', label: 'Switch', Component: SwitchPage },
+          { id: 'components/segmented-control', label: 'Segmented control', Component: SegmentedControlPage },
         ],
       },
       {
@@ -161,19 +167,16 @@ const SECTIONS = [
           { id: 'components/top-bar', label: 'Top bar', Component: TopBarPage },
           { id: 'components/breadcrumb', label: 'Breadcrumb', Component: BreadcrumbPage },
           { id: 'components/tabs', label: 'Tabs', Component: TabsPage },
-          { id: 'components/tabs-variants', label: 'Tabs: boxed & vertical', Component: demoPage('tabs') },
-          { id: 'components/pagination', label: 'Pagination', Component: demoPage('pagination') },
-          { id: 'components/stepper', label: 'Stepper', Component: demoPage('stepper') },
-          { id: 'components/module-selector', label: 'Module selector', Component: demoPage('module-selector') },
-          { id: 'components/user-profile-menu', label: 'User profile menu', Component: demoPage('user-menu') },
+          { id: 'components/pagination', label: 'Pagination', Component: PaginationPage },
+          { id: 'components/stepper', label: 'Stepper', Component: StepperPage },
         ],
       },
       {
         id: 'components/g-overlays',
         label: 'Menús y overlays',
         children: [
-          { id: 'components/menu', label: 'Menu', Component: demoPage('menu') },
-          { id: 'components/context-menu', label: 'Context menu', Component: demoPage('context') },
+          { id: 'components/dropdown-menu', label: 'Dropdown menu', Component: DropdownMenuPage },
+          { id: 'components/context-menu', label: 'Context menu', Component: ContextMenuPage },
           { id: 'components/tooltip', label: 'Tooltip', Component: demoPage('tooltip') },
           { id: 'components/popover', label: 'Popover', Component: demoPage('popover') },
           { id: 'components/dialog', label: 'Dialog', Component: DialogPage },
@@ -318,6 +321,9 @@ const ALL = flatten(SECTIONS);
 
 // Rutas viejas que apuntan a páginas que cambiaron de lugar.
 const ALIASES = {
+  'components/tabs-variants': 'components/tabs',
+  // Enlace viejo: hoy es el Button tertiary de solo ícono.
+  'components/icon-button': 'components/button/tertiary',
   tokens: 'tokens/overview',
   patterns: 'patterns/overview',
   templates: 'templates/overview',
@@ -342,7 +348,10 @@ const ALIASES = {
   'components/selection-controls': 'components/radio',
   'components/tooltip-popover-menu': 'components/tooltip',
   'components/overlays': 'components/drawer',
-  'components/module-user': 'components/module-selector',
+  'components/menu': 'components/dropdown-menu',
+  'components/module-user': 'components/sidebar',
+  'components/user-profile-menu': 'components/sidebar',
+  'components/button/extensions': 'components/button/primary',
 };
 
 function sectionFromHash() {

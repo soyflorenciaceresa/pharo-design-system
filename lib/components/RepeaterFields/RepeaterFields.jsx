@@ -1,5 +1,5 @@
 import Button from '../Button/Button.jsx';
-import IconButton from '../IconButton/IconButton.jsx';
+import Tooltip from '../Tooltip/Tooltip.jsx';
 import styles from './RepeaterFields.module.css';
 
 function cx(...classes) {
@@ -49,11 +49,11 @@ export default function RepeaterFields({
               <div className={styles.controls}>
                 {reorderable && (
                   <>
-                    <IconButton icon="bi-arrow-up-short" label={`Subir ${itemLabel.toLowerCase()} ${i + 1}`} variant="tertiary" size="sm" disabled={i === 0} onClick={() => move(i, -1)} />
-                    <IconButton icon="bi-arrow-down-short" label={`Bajar ${itemLabel.toLowerCase()} ${i + 1}`} variant="tertiary" size="sm" disabled={i === items.length - 1} onClick={() => move(i, 1)} />
+                    <Tooltip content={`Subir ${itemLabel.toLowerCase()} ${i + 1}`}><Button variant="tertiary" iconOnly iconStart="bi-arrow-up-short" aria-label={`Subir ${itemLabel.toLowerCase()} ${i + 1}`} size="sm" disabled={i === 0} onClick={() => move(i, -1)} /></Tooltip>
+                    <Tooltip content={`Bajar ${itemLabel.toLowerCase()} ${i + 1}`}><Button variant="tertiary" iconOnly iconStart="bi-arrow-down-short" aria-label={`Bajar ${itemLabel.toLowerCase()} ${i + 1}`} size="sm" disabled={i === items.length - 1} onClick={() => move(i, 1)} /></Tooltip>
                   </>
                 )}
-                <IconButton icon="bi-trash" label={`Quitar ${itemLabel.toLowerCase()} ${i + 1}`} variant="tertiary" size="sm" disabled={items.length <= min} onClick={() => remove(i)} />
+                <Tooltip content={`Quitar ${itemLabel.toLowerCase()} ${i + 1}`}><Button variant="tertiary" iconOnly iconStart="bi-trash" aria-label={`Quitar ${itemLabel.toLowerCase()} ${i + 1}`} size="sm" disabled={items.length <= min} onClick={() => remove(i)} /></Tooltip>
               </div>
             )}
           </li>

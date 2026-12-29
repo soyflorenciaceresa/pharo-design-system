@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import Button from '../Button/Button.jsx';
-import IconButton from '../IconButton/IconButton.jsx';
 import Popover from '../Popover/Popover.jsx';
 import TextField from '../Input/TextField/TextField.jsx';
 import { Icon } from '../../icons/icons.jsx';
+import Tooltip from '../Tooltip/Tooltip.jsx';
 import styles from './SavedFilters.module.css';
 
 // Etapa 4 (sin frame de Figma — pendiente de validar con diseño). Filtros guardados ("vistas"): una lista que el usuario aplica
@@ -43,7 +43,7 @@ export default function SavedFilters({ filters, activeId, onSelect, onSave, onDe
                   <Icon name={f.id === activeId ? 'bi-bookmark-fill' : 'bi-bookmark'} size={14} aria-hidden="true" />
                   <span className={styles.text}><span>{f.name}</span>{f.description && <span className={styles.desc}>{f.description}</span>}</span>
                 </button>
-                {onDelete && <IconButton icon="bi-trash" label={`Eliminar filtro ${f.name}`} size="sm" onClick={() => onDelete(f.id)} />}
+                {onDelete && <Tooltip content={`Eliminar filtro ${f.name}`}><Button variant="tertiary" iconOnly iconStart="bi-trash" aria-label={`Eliminar filtro ${f.name}`} size="sm" onClick={() => onDelete(f.id)} /></Tooltip>}
               </li>
             ))}
           </ul>

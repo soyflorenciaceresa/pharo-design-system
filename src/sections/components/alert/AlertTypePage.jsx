@@ -264,15 +264,15 @@ export default function AlertTypePage({ title, placement }) {
   return (
     <section className="tokSection docPage">
       <h1>{title}</h1>
+      <p className="homeDesc">{DESCRIPTIONS[placement]}</p>
       <Tabs items={TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && SPEC_SECTIONS.map((t) => (
           <div key={t} className="tokGroup">
-            <h2>{t}</h2>
+            {t !== 'Descripción' && <h2>{t}</h2>}
             {PENDING.includes(t) && <Pending />}
             {t === 'Descripción' && (
               <>
-                <p className="typeDesc">{DESCRIPTIONS[placement]}</p>
                 <div className="demo demoHero demoHeroTall"><div className="alStack"><AlertPreview type="info" placement={placement} /></div></div>
               </>
             )}

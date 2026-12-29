@@ -1,6 +1,7 @@
 import { Icon } from '../../icons/icons.jsx';
-import IconButton from '../IconButton/IconButton.jsx';
 import { fileKind, KIND_ICON } from '../AttachmentList/AttachmentList.jsx';
+import Button from '../Button/Button.jsx';
+import Tooltip from '../Tooltip/Tooltip.jsx';
 import styles from './DocumentCard.module.css';
 
 function cx(...classes) {
@@ -28,7 +29,7 @@ export default function DocumentCard({ title, description, file, thumbnail, meta
       </div>
       {actions.length > 0 && (
         <div className={styles.actions}>
-          {actions.map((a) => <IconButton key={a.label} icon={a.icon} label={a.label} size="sm" onClick={a.onClick} />)}
+          {actions.map((a) => <Tooltip key={a.label} content={a.label}><Button variant="tertiary" iconOnly iconStart={a.icon} aria-label={a.label} size="sm" onClick={a.onClick} /></Tooltip>)}
         </div>
       )}
     </article>

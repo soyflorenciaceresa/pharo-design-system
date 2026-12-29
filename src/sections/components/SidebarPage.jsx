@@ -253,13 +253,12 @@ export default function SidebarPage() {
   return (
     <section className="tokSection docPage">
       <h1>Sidebar</h1>
+      <p className="homeDesc">{DESCRIPTION}</p>
       <Tabs items={TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && (
           <>
             <div className="tokGroup">
-              <h2>Descripción</h2>
-              <p className="typeDesc a11yText">{DESCRIPTION}</p>
               <div className="demo demoHero demoHeroTall"><Demo /></div>
               <p className="fuCaption">Pasá el mouse por encima para expandirlo.</p>
             </div>

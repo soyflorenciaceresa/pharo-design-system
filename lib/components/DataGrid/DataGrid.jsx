@@ -5,8 +5,9 @@ import Button from '../Button/Button.jsx';
 import Pagination from '../Pagination/Pagination.jsx';
 import Dropdown from '../Input/Dropdown/Dropdown.jsx';
 import Popover from '../Popover/Popover.jsx';
-import Menu from '../Menu/Menu.jsx';
+import DropdownMenu from '../DropdownMenu/DropdownMenu.jsx';
 import Checkbox from '../Checkbox/Checkbox.jsx';
+import Tooltip from '../Tooltip/Tooltip.jsx';
 import styles from './DataGrid.module.css';
 
 function cx(...classes) {
@@ -77,14 +78,6 @@ function RowCheckbox({ checked, indeterminate = false, onChange, ariaLabel }) {
         {indeterminate && <span className={styles.checkboxDash} />}
       </span>
     </label>
-  );
-}
-
-function ActionButton({ icon, label, onClick }) {
-  return (
-    <button type="button" className={styles.actionButton} onClick={onClick} aria-label={label} title={label}>
-      <Icon name={icon} size={16} />
-    </button>
   );
 }
 
@@ -445,7 +438,7 @@ export default function DataGrid({
                   const run = (format) => runExport(format, exportCfg);
                   const trigger = (p) => <Button variant="secondary" iconStart="bi-download" loading={exportBusy} {...p}>Exportar</Button>;
                   return formats.length > 1
-                    ? <Menu placement="bottom-end" aria-label="Formato de exportación" items={formats.map((f) => ({ id: f.id, label: f.label, icon: f.icon ?? (f.id === 'csv' ? 'bi-filetype-csv' : 'bi-file-earmark-spreadsheet'), onSelect: () => run(f.id) }))} trigger={trigger} />
+                    ? <DropdownMenu placement="bottom-end" aria-label="Formato de exportación" items={formats.map((f) => ({ id: f.id, label: f.label, icon: f.icon ?? (f.id === 'csv' ? 'bi-filetype-csv' : 'bi-file-earmark-spreadsheet'), onSelect: () => run(f.id) }))} trigger={trigger} />
                     : trigger({ onClick: () => run(formats[0].id) });
                 })()}
                 </div>}
@@ -559,9 +552,7 @@ export default function DataGrid({
                     )}
                     {renderExpanded && (
                       <div className={cx(styles.cell, styles.expandCell, anyLeft && styles.fixed, lead)} style={anyLeft ? { left: selectable ? SEL_W : 0 } : undefined} role="cell">
-                        <button type="button" className={styles.actionButton} onClick={() => toggleExpanded(row.id)} aria-expanded={isOpen} aria-label={`${isOpen ? 'Contraer' : 'Expandir'} ${rowLabel ? rowLabel(row) : `fila ${row.id}`}`}>
-                          <Icon name={isOpen ? 'bi-chevron-up' : 'bi-chevron-down'} size={16} />
-                        </button>
+                        <Tooltip content={`${isOpen ? 'Contraer' : 'Expandir'} ${rowLabel ? rowLabel(row) : `fila ${row.id}`}`}><Button variant="tertiary" iconOnly iconStart={isOpen ? 'bi-chevron-up' : 'bi-chevron-down'} aria-label={`${isOpen ? 'Contraer' : 'Expandir'} ${rowLabel ? rowLabel(row) : `fila ${row.id}`}`} size="sm" onClick={() => toggleExpanded(row.id)} aria-expanded={isOpen} /></Tooltip>
                       </div>
                     )}
                     {columns.map((col) => (
@@ -580,23 +571,14 @@ export default function DataGrid({
                       <div className={cx(styles.cell, styles.actionsCell, anyRight && styles.fixed, anyRight && styles.fixedRight)} style={anyRight ? { right: 0 } : undefined} role="cell">
                         <div className={styles.actionsGroup}>
                           {(actions ?? []).map((action) => (
-                            <ActionButton
-                              key={action.key ?? action.label}
-                              icon={action.icon}
-                              label={action.label}
-                              onClick={() => action.onClick(row)}
-                            />
+                            <Tooltip key={action.key ?? action.label} content={action.label}><Button variant="tertiary" iconOnly iconStart={action.icon} aria-label={action.label} size="sm" destructive={action.destructive} onClick={() => action.onClick(row)} /></Tooltip>
                           ))}
                           {rowMenu && (
-                            <Menu
+                            <DropdownMenu
                               placement="bottom-end"
                               aria-label="Más acciones"
                               items={rowMenu(row)}
-                              trigger={(p) => (
-                                <button type="button" className={styles.actionButton} aria-label="Más acciones" title="Más acciones" {...p}>
-                                  <Icon name="bi-three-dots" size={16} />
-                                </button>
-                              )}
+                              trigger={(p) => <Tooltip content="Más acciones"><Button {...p} variant="tertiary" iconOnly iconStart="bi-three-dots" aria-label="Más acciones" size="sm" /></Tooltip>}
                             />
                           )}
                         </div>

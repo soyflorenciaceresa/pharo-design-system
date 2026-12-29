@@ -286,27 +286,6 @@
   gap: var(--spacing-xs);
 }
 
-.actionButton {
-  all: unset;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-xs);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-
-.actionButton:hover {
-  color: var(--color-text-default);
-}
-
-.actionButton:focus-visible {
-  outline: 2px solid var(--color-accent-sidebar);
-  outline-offset: 2px;
-}
-
 /* Orden por columna */
 
 .sortButton {

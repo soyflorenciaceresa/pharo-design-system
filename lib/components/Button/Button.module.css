@@ -1,4 +1,4 @@
-/* Button — Figma 591:1937 (spec 595:17, handoff 605:91). md = tamaño de Figma; sm/lg, destructive y loading son extensiones sin frame de Figma. */
+/* Button — Figma 591:1937 (spec 595:17, handoff 605:91). md = tamaño de Figma; sm/lg, destructive (modificador) y loading son extensiones sin frame de Figma. */
 .btn {
   all: unset;
   box-sizing: border-box;
@@ -107,6 +107,7 @@
 .sm {
   padding: var(--spacing-xs) var(--spacing-sm);
   font-size: var(--font-size-label);
+  --button-radius: var(--radius-3); border-radius: var(--radius-3); /* 6 px: menos redondeado que md (8 px) para que el botón chico no parezca una píldora */
 }
 .lg {
   gap: var(--spacing-gap-button-lg);
@@ -116,20 +117,44 @@
 .iconOnly.sm { padding: var(--spacing-xs); }
 .iconOnly.lg { padding: var(--spacing-padding-button-y-lg); }
 
-/* ── Destructive — acción irreversible (eliminar, rechazar). Hover/pressed oscurecen el rojo base:
-   no hay tokens red-700/800 todavía, se resuelve con color-mix. ── */
-.destructive { background: var(--color-danger-default); color: var(--text-on-action); }
-.destructive:hover { background: color-mix(in srgb, var(--color-danger-default) 88%, black); }
-.destructive:active { background: color-mix(in srgb, var(--color-danger-default) 76%, black); }
-.destructive:focus-visible { box-shadow: 0 0 0 var(--border-width-focus) var(--color-border-focus); }
-.destructive:disabled { background: var(--surface-action-disabled); box-shadow: none; }
+/* ── Destructive (modificador `data-destructive`) — acción irreversible (eliminar, rechazar). Se combina con la jerarquía:
+   primary = rojo sólido · secondary = borde y texto rojos · tertiary = solo texto rojo. Sin tokens red-700/800 todavía:
+   hover/pressed se resuelven con color-mix. El anillo de foco conserva el color de foco del sistema. ── */
+.primary[data-destructive]:not(:disabled) { background: var(--color-danger-default); }
+.primary[data-destructive]:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger-default) 88%, black); }
+.primary[data-destructive]:active:not(:disabled) { background: color-mix(in srgb, var(--color-danger-default) 76%, black); }
+
+.secondary[data-destructive]:not(:disabled) {
+  color: var(--color-danger-default);
+  box-shadow: inset 0 0 0 var(--border-action-secondary-width) var(--color-danger-default);
+}
+.secondary[data-destructive]:hover:not(:disabled) {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger-on-subtle);
+  box-shadow: inset 0 0 0 var(--border-action-secondary-width) var(--color-danger-on-subtle);
+}
+.secondary[data-destructive]:active:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger-subtle) 80%, var(--color-danger-default));
+  color: var(--color-danger-on-subtle);
+}
+.secondary[data-destructive]:focus-visible:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 var(--border-action-secondary-width) var(--color-danger-default),
+    0 0 0 var(--border-width-focus) var(--color-border-focus);
+}
+
+.tertiary[data-destructive]:not(:disabled) { color: var(--color-danger-default); }
+.tertiary[data-destructive]:hover:not(:disabled) { background: var(--color-danger-subtle); color: var(--color-danger-on-subtle); }
+.tertiary[data-destructive]:active:not(:disabled) { background: color-mix(in srgb, var(--color-danger-subtle) 80%, var(--color-danger-default)); color: var(--color-danger-on-subtle); }
 
 /* ── Loading — el contenido se oculta pero conserva su espacio; el spinner va centrado encima. ── */
 .loading { cursor: progress; color: transparent; }
 .hidden { display: inherit; align-items: inherit; gap: inherit; visibility: hidden; }
 .spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.primary.loading, .destructive.loading { --spinner-color: var(--text-on-action); }
+.primary.loading { --spinner-color: var(--text-on-action); }
+.secondary[data-destructive].loading, .tertiary[data-destructive].loading { --spinner-color: var(--color-danger-default); }
 /* Loading no es disabled visual: conserva el color de la variante. */
 .primary.loading:disabled { background: var(--surface-action-default); }
-.destructive.loading:disabled { background: var(--color-danger-default); }
+.primary[data-destructive].loading:disabled { background: var(--color-danger-default); }
+.secondary[data-destructive].loading:disabled { box-shadow: inset 0 0 0 var(--border-action-secondary-width) var(--color-danger-default); }
 .secondary.loading:disabled { background: var(--surface-action-secondary-default); box-shadow: inset 0 0 0 var(--border-action-secondary-width) var(--border-action-secondary-default); }

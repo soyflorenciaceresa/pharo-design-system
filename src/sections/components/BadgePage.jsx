@@ -232,13 +232,12 @@ export default function BadgePage() {
   return (
     <section className="tokSection docPage">
       <h1>Badge</h1>
+      <p className="homeDesc">{DESCRIPTION}</p>
       <Tabs items={TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && (
           <>
             <div className="tokGroup">
-              <h2>Descripción</h2>
-              <p className="typeDesc">{DESCRIPTION}</p>
               <div className="demo demoHero demoHeroTall">
                 <Badge type="success">Badge</Badge>
               </div>

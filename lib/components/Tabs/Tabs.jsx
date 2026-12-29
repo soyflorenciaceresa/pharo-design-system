@@ -5,15 +5,12 @@ function cx(...classes) {
   return classes.filter(Boolean).join(' ');
 }
 
-const VARIANTS = ['underline', 'boxed'];
-
-// Tabs de la Figma (underline, horizontal) + extensiones sin frame de Figma: `variant="boxed"` (pestañas tipo
-// segmento sobre fondo gris) y `orientation="vertical"` (lista de pestañas a la izquierda del contenido).
+// Tabs de la Figma (underline, horizontal) + extensión sin frame de Figma: `orientation="vertical"` (lista de
+// pestañas a la izquierda del contenido).
 // Teclado (patrón APG): flechas mueven el foco y activan, Inicio/Fin saltan al primero/último.
-export default function Tabs({ items = [], value, onChange, variant = 'underline', orientation = 'horizontal', 'aria-label': ariaLabel, className }) {
+export default function Tabs({ items = [], value, onChange, orientation = 'horizontal', 'aria-label': ariaLabel, className }) {
   const rowRef = useRef(null);
   const vertical = orientation === 'vertical';
-  const safeVariant = VARIANTS.includes(variant) ? variant : 'underline';
 
   function onKeyDown(e) {
     const keys = vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
@@ -32,7 +29,7 @@ export default function Tabs({ items = [], value, onChange, variant = 'underline
   }
 
   return (
-    <div className={cx(styles.tabs, styles[safeVariant], vertical && styles.vertical, className)}>
+    <div className={cx(styles.tabs, vertical && styles.vertical, className)}>
       <div className={styles.row} role="tablist" aria-label={ariaLabel} aria-orientation={orientation} ref={rowRef} onKeyDown={onKeyDown}>
         {items.map((item) => {
           const active = item.id === value;

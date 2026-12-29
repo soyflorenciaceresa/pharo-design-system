@@ -73,7 +73,7 @@ npm run dev
 
 ### Tokens nuevos de elevación (`tokens/tokens.css`, sección *Solo en código*)
 
-- `--elevation-1` (cards interactivas, headers sticky; usado por Switch y SegmentedControl), `--elevation-2` (overlays anclados: Tooltip, Popover, Menu, **y ahora Dropdown, Combobox y Calendar**, que tenían la misma sombra hardcodeada) y `--elevation-3` (overlays que toman el foco: **Dialog**, y Drawer a futuro). `--color-overlay-scrim` para el fondo del overlay (el scrim de `Dialog` todavía usa su valor propio — migrar cuando se valide).
+- `--elevation-1` (cards interactivas, headers sticky; usado por Switch y SegmentedControl), `--elevation-2` (overlays anclados: Tooltip, Popover, DropdownMenu, **y ahora Dropdown, Combobox y Calendar**, que tenían la misma sombra hardcodeada) y `--elevation-3` (overlays que toman el foco: **Dialog**, y Drawer a futuro). `--color-overlay-scrim` para el fondo del overlay (el scrim de `Dialog` todavía usa su valor propio — migrar cuando se valide).
 - ⚠️ El `box-shadow` de `Dialog` cambió levemente (antes `0 20px 40px rgba(15,30,52,.2)…`, ahora `--elevation-3`). Pendiente: crear la variable en Figma y regenerar.
 
 ### Componentes nuevos (todos en `lib/components/<Nombre>/`, CSS Modules)
@@ -81,7 +81,6 @@ npm run dev
 | Componente | API | Decisiones sin referencia de Figma |
 |---|---|---|
 | `Spinner` | `size` sm/md/lg, `label`, `decorative` | Anillo con color heredable (`--spinner-color`); `role="status"` salvo `decorative`. |
-| `IconButton` | `icon`, `label` (obligatorio), `variant` (default `tertiary`) + props de Button | Composición de `Button iconOnly`; `label` = aria-label + title. |
 | `Radio` / `RadioGroup` | `RadioGroup`: `legend`, `options[{value,label,disabled}]`, `value`, `onChange(value)`, `orientation`, `error` | `fieldset`/`legend` nativo; mismo patrón de estados que Checkbox. |
 | `Switch` | `label`, `checked`, `onChange`, `disabled` | `role="switch"`; para efecto inmediato (Checkbox queda para formularios con envío). Pista 36×20. |
 | `SegmentedControl` | `options[{value,label,icon,disabled}]`, `value`, `onChange(value)`, `aria-label`, `fullWidth` | Radios nativos (flechas de teclado gratis); 2–5 opciones cortas. |
@@ -91,13 +90,13 @@ npm run dev
 | `Skeleton` | `shape` text/rect/circle, `width`, `height`, `lines` | Decorativo; el contenedor lleva `aria-busy`. |
 | `Tooltip` | `content`, `placement`, `delay` (300 ms), un hijo enfocable | Solo texto; superficie `--color-surface-inverse`; Esc cierra; `aria-describedby`. |
 | `Popover` | `open`, `onOpenChange`, `trigger(props)`, `placement`, `label` | Controlado; cierra con Esc y clic afuera; contenido libre. Sin colisión con bordes del viewport (pendiente). |
-| `Menu` | `trigger(props)`, `items[{id,label,icon,onSelect,destructive,disabled,separatorBefore}]`, `placement` | Menú de comandos (no selector de valor: para eso `Dropdown`); ↑ ↓ Home End Enter Esc. Sin submenús (pendiente). |
-| `Stepper` | `steps[{id,label,description}]`, `current`, `error`, `orientation` | Indicador, no navegación; pasos no clickeables; `aria-current="step"`. |
+| `DropdownMenu` | `trigger(props)`, `items[{id,label,icon,onSelect,destructive,disabled,separatorBefore}]`, `placement` | Antes `Menu`. Lista de comandos (no selector de valor: para eso `Dropdown`); ↑ ↓ Home End Enter Esc; al elegir o cerrar con Esc el foco vuelve al botón. Sin submenús ni colisión con bordes del viewport (pendiente). Sin frame de Figma. |
+| `Stepper` | `steps[{id,label}]`, `current`, `error`, `orientation` | Indicador, no navegación; pasos no clickeables; `aria-current="step"`. Diseño (sin frame de Figma, tomado de una referencia visual): marcador de 28 centrado sobre el nombre del paso (una sola línea de texto: se quitó `description`), conector de 4, halo en el paso actual y color `--color-accent-indigo` (no el primario azul). Pendiente de validar con diseño: el contraste de los pasos pendientes no llega al mínimo. |
 
 ### Cierre de la Etapa 2 — componentes y extensiones agregados después
 
 **Componentes existentes modificados** (retrocompatibles, sin frame de Figma las extensiones):
-- `Tabs`: `variant` `'underline'` (default, el de Figma) | `'boxed'`; `orientation` `'horizontal'` | `'vertical'`; `aria-label`; items con `disabled`; teclado de flechas / Inicio / Fin (roving tabindex).
+- `Tabs`: `orientation` `'horizontal'` | `'vertical'`; `aria-label`; items con `disabled`; teclado de flechas / Inicio / Fin (roving tabindex). Se quitó `variant="boxed"` (cambio incompatible): para el estilo de cajas va `SegmentedControl`. Uso: horizontal por defecto (hasta 5 pestañas cortas); vertical solo con 6 o más secciones o nombres largos en pantallas anchas.
 - `TextField`: `prefix` / `suffix` (= **Input Group**: texto o nodo dentro del mismo borde; un botón addon debe llevar su `aria-label`); ahora usa `forwardRef` e `inputClassName`. Sin addons es idéntico al de Figma.
 - `Pagination`: `total` + `pageSize` (muestra "1–10 de 87") y `pageSizeOptions` + `onPageSizeChange(n)` ("Filas por página", `<select>` nativo). La API original no cambia.
 - `Calendar`: ahora exporta sus helpers de fecha (`MONTHS`, `WEEKDAYS`, `toIso`, `fromIso`, `formatIso`, `parseDateText`, `todayParts`) para DateRangePicker / DateTimePicker (no son API pública del sistema).
@@ -120,13 +119,11 @@ npm run dev
 | `DateRangePicker` | `Input/DateRangePicker/` | `value` `{start, end}` (ISO), `min`, `max` | Un mes visible; 1.er clic = inicio, 2.º = fin (se invierten si es anterior), previsualiza el rango; campo de solo lectura (no se tipea). |
 | `Drawer` | `Drawer/` | `open`, `title`, `onClose`, `footer`, `side`, `width` | Modal con `--elevation-3` + scrim; Esc / clic afuera / ×; foco atrapado y devuelto. En pantallas angostas ocupa todo el ancho. |
 | `ConfirmDialog` | `ConfirmDialog/` | `open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `loading`, `onConfirm`, `onCancel` | Compone `Dialog` + `Button`; con `loading` no se puede cerrar. El label debe nombrar la acción. |
-| `ContextMenu` | `ContextMenu/` | `items` (los de `Menu`), `as`, `onOpen(event)` | Clic derecho / tecla Menú / Mayús+F10; **nunca el único camino a una acción**. Se mantiene dentro del viewport (estimación de tamaño). |
+| `ContextMenu` | `ContextMenu/` | `items` (los de `DropdownMenu`), `as`, `onOpen(event)` | Clic derecho / tecla Menú / Mayús+F10; ↑ ↓ Home End Enter Esc; al elegir o cerrar el foco vuelve a donde estaba; el área necesita un elemento enfocable para abrirlo con teclado; **nunca el único camino a una acción**. Se mantiene dentro del viewport (estimación de tamaño). |
 | `CommandMenu` + `useCommandShortcut` | `CommandMenu/` | `open`, `onClose`, `commands[{id,label,group,icon,shortcut,keywords,onSelect}]` | Paleta ⌘/Ctrl+K: filtra por label + keywords sin tildes; la pantalla registra el atajo con el hook. |
-| `ModuleSelector` | `ModuleSelector/` | `modules[{id,title,icon,accent,href}]`, `currentId`, `onSelect` | Compone `Popover` + `ModuleIcon`; misma forma que `config/modules.js`; con `href` renderiza links reales. |
-| `UserProfileMenu` | `UserProfileMenu/` | `user{name,email,src}`, `items`, `onSignOut`, `compact` | Compone `Avatar` + `Menu`; "Cerrar sesión" se agrega solo si hay `onSignOut`. El Sidebar ya tiene su propio pie de usuario. |
 
 ### Todavía no resuelto de la Etapa 2
-Popover / Menu / Tooltip no se reposicionan al chocar con el borde del viewport (los pickers sí, vía `FloatingPanel`); Menu sin submenús; DateRangePicker de un solo mes y sin tipeo; el scrim de `Dialog` mantiene su valor propio; Autocomplete ancla su lista al campo completo (incluye label).
+Popover / DropdownMenu / Tooltip no se reposicionan al chocar con el borde del viewport (los pickers sí, vía `FloatingPanel`); DropdownMenu sin submenús; DateRangePicker de un solo mes y sin tipeo; el scrim de `Dialog` mantiene su valor propio; Autocomplete ancla su lista al campo completo (incluye label).
 
 ## Componentes disponibles (`lib/components/`)
 
@@ -342,6 +339,8 @@ Origen: Figma, página *Cards*, componente `Activity List` (433:2810) — 6 `Act
 
 ### `Pagination` — `lib/components/Pagination/`
 
+Las flechas tienen un área de clic de 24×24 (ícono de 16, sin cambiar la separación visual). El tamaño del área **no viene de Figma** — pendiente de validar con diseño.
+
 Origen: Figma, página *Cards*, componente `Pagination` (435:3022) — visto dentro de la pantalla `Desktop — Layout Home` (429:2249), sección Módulos.
 
 ```jsx
@@ -429,7 +428,7 @@ import Button from '../../components/Button/Button.jsx';
 - **Hover/Pressed/Focus no son props** — `:hover`, `:active`, `:focus-visible`. Solo `disabled` es prop. Disabled gana sobre todo (no recibe hover/active/foco).
 - **Focus, tal cual Figma**: Solid y Text → anillo interno de 2px (`inset box-shadow`, `--color-border-focus`); Outline → borde 1px + anillo externo de 2px.
 - **Borde de Outline con `box-shadow: inset`** (no `border`) — recomendación del handoff: en Figma el borde queda fuera de la caja y Outline mide 2px más que el resto; así todas las jerarquías miden 32.8px y se alinean en fila. Verificado en el navegador: Solid y Outline miden 32.8px exactos.
-- **Extensiones sin frame de Figma (Etapa 2)** — ⚠️ pendiente de validar con diseño: `size` (`'sm'` | `'md'` default | `'lg'`; md es el tamaño de Figma, lg usa los tokens `--spacing-padding-button-*-lg`), `variant="destructive"` (fondo `--color-danger-default`; hover/pressed oscurecen con `color-mix`, porque no hay tokens red-700/800) y `loading` (oculta el contenido sin cambiar el ancho, muestra `Spinner`, deshabilita clicks y pone `aria-busy`; conserva el color de la variante). `IconButton` es la composición recomendada para botones solo-ícono.
+- **Extensiones sin frame de Figma (Etapa 2)** — ⚠️ pendiente de validar con diseño: `size` (`'sm'` | `'md'` default | `'lg'`; md es el tamaño de Figma, lg usa los tokens `--spacing-padding-button-*-lg`), `destructive` (**modificador booleano**, no una variante: se combina con `variant` — primary = rojo sólido `--color-danger-default`, secondary = borde y texto rojos, tertiary = solo texto rojo; hover/pressed oscurecen o tiñen con `color-mix`/`--color-danger-subtle`, porque no hay tokens red-700/800; `variant="destructive"` sigue funcionando como alias **deprecado** de `variant="primary" destructive` y avisa por `console.warn`) y `loading` (oculta el contenido sin cambiar el ancho, muestra `Spinner`, deshabilita clicks y pone `aria-busy`; conserva el color de la variante). Para botones de solo ícono, ver "Botón de solo ícono" más abajo.
 - Texto largo: una sola línea; si el padre limita el ancho, ellipsis en el label y los íconos no se encogen. **Área táctil de 44×44 en pantallas táctiles** (`@media (pointer: coarse)`): un `::after` transparente centrado amplía la zona activa sin cambiar el tamaño visual (32.8px) ni el layout; en un grupo de botones, las zonas activas contiguas pueden solaparse unos px. Transiciones 120ms ease-out (sin tokens de motion en Figma), desactivadas con `prefers-reduced-motion`. `forced-colors`: borde `ButtonText`.
 - **Tokens**: los de Figma (colección Maps/Alias) con el mismo nombre (`--surface-action-*`, `--surface-action-secondary-*`, `--border-action-secondary-*`, `--text-on-action`, `--text-action-secondary-*`, `--spacing-padding-button-x/y`, `--spacing-gap-button`, `--radius-button`, `--size-icon-sm`, `--border-width-focus`, `--font-*-button-label`, `--font-family-base`) — agregados a `tokens.css` como **alias** de los valores existentes (`--color-primary-*`, `--color-action-*`, etc.), no como valores nuevos. Los componentes usan directamente los nombres de Figma (`--color-primary-hover`, `--color-primary-subtle`, etc.).
 
@@ -1337,7 +1336,7 @@ Un folder por módulo de negocio. Cada pantalla real va en `modules/<Módulo>/<P
 | `renderExpanded(row)` | Agrega una columna con chevron; al expandir muestra el nodo devuelto bajo la fila (`aria-expanded`). |
 | `filters` | `[{ key, label, options:[{value,label}] }]`: un `Dropdown` por filtro en la barra; compara contra el texto de la celda. Aparece "Limpiar filtros". |
 | `columnsMenu` | Botón "Columnas" con un `Popover` de checkboxes para mostrar/ocultar columnas (siempre queda al menos una). |
-| `rowMenu(row)` | Devuelve items de `Menu`; agrega un botón ⋯ "Más acciones" junto a las acciones de fila. |
+| `rowMenu(row)` | Devuelve items de `DropdownMenu`; agrega un botón ⋯ "Más acciones" junto a las acciones de fila. |
 | `columns[].editable` + `onCellEdit(row, key, value)` | Edición en la celda: doble clic o Enter abre un campo; Enter / salir confirma, Esc cancela. Solo texto. |
 | `emptyState` | Nodo (p. ej. `EmptyState`) que reemplaza `emptyMessage`. |
 
@@ -1483,3 +1482,51 @@ Decisiones sin referencia de Figma: formato del campo (código de 104 px + denom
 
 Decisiones sin referencia de Figma: separador `;` por defecto (el de Excel en español), 300 ms de espera en la búsqueda del servidor, "Filas por página" como `<select>` nativo en el pie, fila de totales con borde superior de 2 px y negrita.
 Falta validar con diseño / decidir: formato de números en el CSV (hoy sale con punto decimal, que Excel en español puede leer como texto — conviene definir si se exporta crudo o formateado), exportación a Excel real (requiere una librería; hoy solo vía `onExport`), y si los totales deben mostrarse también arriba.
+
+### Button — `destructive` pasa de variante a modificador
+
+Cambio en un componente existente (sin frame de Figma, pendiente de validar con diseño). Modelo tomado de Polaris (`tone`), Atlassian (`appearance`) y Ant Design (`danger`): la jerarquía (`variant`) dice cuánto pesa la acción y `destructive` dice que es peligrosa. `ConfirmDialog` (`destructive`) y `ApprovalFlow` ("Rechazar") pasaron a usar `destructive`; no hubo cambios en el kit. Reglas de uso: solid rojo solo en el paso que confirma; nunca como acción por defecto de un diálogo (el foco empieza en "Cancelar"); el label nombra la acción ("Eliminar buque"); solo para lo irreversible. La documentación muestra la sección Destructive en las tres páginas (Primary, Secondary y Tertiary).
+
+### Botón de solo ícono (reemplaza a `IconButton`)
+
+`IconButton` **se eliminó** (cambio incompatible: quien lo importe tiene que reemplazarlo). El botón de grillas, cards y listas para acciones como ver, editar o eliminar es el **Button tertiary** de solo ícono, con `aria-label` obligatorio y `Tooltip` con el mismo texto:
+
+```jsx
+<Tooltip content="Editar">
+  <Button variant="tertiary" iconOnly iconStart="icon-edit" aria-label="Editar" size="sm" onClick={edit} />
+</Tooltip>
+```
+
+- `destructive` para acciones que borran. `size="sm"` en filas y listas.
+- Lo usan así `DataGrid` (acciones de fila, "Más acciones", expandir; `actions[]` acepta `destructive`), `RepeaterFields`, `SavedFilters`, `AttachmentList`, `FilterBuilder`, `DocumentCard` y `DetailPanel`.
+- En la web se documenta en Button → Tertiary. No hay componente ni página aparte.
+- `Tooltip`: se dibuja en `document.body` con posición fija (no lo recorta un contenedor con scroll), no sale del viewport, se cierra al hacer clic o scroll, solo aparece por foco de teclado (`:focus-visible`) y no se vincula como descripción si repite el `aria-label`. No aparece en pantallas táctiles.
+- Sin frame de Figma — pendiente de validar con diseño.
+
+
+### Web de documentación — formato de la descripción
+
+Toda página de componente o patrón lleva, justo debajo del `h1` (antes de las pestañas), `<p className="homeDesc">…</p>` igual que Foundations, sin título "Descripción". Si la página **no** tiene pestañas, le sigue `<div className="homeDivider" role="separator" />`; si las tiene, no (la línea de las pestañas ya separa).
+
+### Web — página propia de Button group
+
+`src/sections/components/ButtonGroupPage.jsx` (Spec / Develop / Accessibility). Criterio: **separados** para acciones de distinta importancia, **unidos** (todos `secondary`) para acciones del mismo peso; para elegir una opción que queda marcada se usa `SegmentedControl`, no Button group. Reglas sin frame de Figma — pendientes de validar con diseño.
+
+La página tiene las mismas secciones que las de Button (secciones propias en `ButtonGroupSections.jsx`). Ajuste de componente: el grupo unido de `size="sm"` usa `--radius-3` en las esquinas exteriores, como el botón Small (antes forzaba `--radius-button`); `Button` expone la variable CSS `--button-radius` para eso.
+
+### Orden de botones: el principal va a la izquierda
+
+En todo grupo de acciones (encabezados, pies de diálogo y de panel) el botón principal va primero, a la izquierda; las alternativas después. Se corrigieron `ConfirmDialog`, `Lookup`, `ApprovalFlow` ("Aprobar" antes que "Rechazar") y `FilePreview`, que lo tenían a la derecha. Sin frame de Figma — pendiente de validar con diseño. La navegación Anterior / Siguiente (`TourPopup`) queda igual: es direccional.
+
+### Web — documentación de Controles de selección
+
+Radio, Switch y Segmented control tienen página propia con la estructura de Checkbox (plantilla `src/sections/components/selection/SelectionPage.jsx`; el contenido de cada uno está en su archivo). Checkbox list sumó Buenas prácticas y las secciones de accesibilidad que faltaban. Las reglas de uso son propuestas sin frame de Figma. Pendientes de accesibilidad detectados: borde sin marcar de Radio/Checkbox 1.26:1, riel apagado del Switch 1.48:1, texto sin elegir del Segmented control 4.16:1, y el error de RadioGroup no se anuncia.
+
+### Componentes renombrados
+
+- `Menu` → `DropdownMenu`: importar desde `components/DropdownMenu/DropdownMenu.jsx`. La API no cambió. `components/Menu/Menu.jsx` queda como alias **obsoleto** (no usar en código nuevo); se eliminará en una próxima versión mayor, avisando antes al equipo.
+
+### Componentes eliminados
+
+- `ModuleSelector` (cambio incompatible): ninguna pantalla lo usaba. `ModuleIcon` se mantiene.
+- `UserProfileMenu` (cambio incompatible): ninguna pantalla lo usaba. El menú de usuario es parte del `Sidebar`.

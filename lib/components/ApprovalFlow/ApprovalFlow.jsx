@@ -82,8 +82,8 @@ export default function ApprovalFlow({ steps, currentUserId, onApprove, onReject
         <div className={styles.actions} role="group" aria-label="Acciones de aprobación">
           <Textarea label="Comentario" placeholder="Opcional al aprobar; obligatorio al rechazar" rows={2} value={comment} error={Boolean(error)} helperText={error} onChange={(e) => { setComment(e.target.value); setError(''); }} />
           <div className={styles.buttons}>
-            <Button variant="destructive" onClick={() => act('reject')}>Rechazar</Button>
             <Button onClick={() => act('approve')}>Aprobar</Button>
+            <Button destructive onClick={() => act('reject')}>Rechazar</Button>
           </div>
         </div>
       )}

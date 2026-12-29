@@ -1,20 +1,13 @@
 import { useEffect, useState } from 'react';
 import Button from '@kit/components/Button/Button.jsx';
-import IconButton from '@kit/components/IconButton/IconButton.jsx';
 import Spinner from '@kit/components/Spinner/Spinner.jsx';
 import RadioGroup from '@kit/components/Radio/Radio.jsx';
-import Switch from '@kit/components/Switch/Switch.jsx';
-import SegmentedControl from '@kit/components/SegmentedControl/SegmentedControl.jsx';
 import Chip from '@kit/components/Chip/Chip.jsx';
 import Avatar, { AvatarGroup } from '@kit/components/Avatar/Avatar.jsx';
 import Progress from '@kit/components/Progress/Progress.jsx';
 import Skeleton from '@kit/components/Skeleton/Skeleton.jsx';
 import Tooltip from '@kit/components/Tooltip/Tooltip.jsx';
 import Popover from '@kit/components/Popover/Popover.jsx';
-import Menu from '@kit/components/Menu/Menu.jsx';
-import Stepper from '@kit/components/Stepper/Stepper.jsx';
-import Tabs from '@kit/components/Tabs/Tabs.jsx';
-import ButtonGroup from '@kit/components/ButtonGroup/ButtonGroup.jsx';
 import TextField from '@kit/components/Input/TextField/TextField.jsx';
 import PasswordField from '@kit/components/Input/PasswordField/PasswordField.jsx';
 import NumericField, { CurrencyField, PercentField, QuantityField } from '@kit/components/Input/NumericField/NumericField.jsx';
@@ -25,15 +18,11 @@ import TimePicker from '@kit/components/Input/TimePicker/TimePicker.jsx';
 import DateTimePicker from '@kit/components/Input/DateTimePicker/DateTimePicker.jsx';
 import { MonthPicker, YearPicker } from '@kit/components/Input/PeriodPicker/PeriodPicker.jsx';
 import DateRangePicker from '@kit/components/Input/DateRangePicker/DateRangePicker.jsx';
-import Pagination from '@kit/components/Pagination/Pagination.jsx';
 import Drawer from '@kit/components/Drawer/Drawer.jsx';
 import Lookup from '@kit/components/Lookup/Lookup.jsx';
 import { Toast, useToast } from '@kit/components/Toast/Toast.jsx';
 import ConfirmDialog from '@kit/components/ConfirmDialog/ConfirmDialog.jsx';
-import ContextMenu from '@kit/components/ContextMenu/ContextMenu.jsx';
 import CommandMenu, { useCommandShortcut } from '@kit/components/CommandMenu/CommandMenu.jsx';
-import ModuleSelector from '@kit/components/ModuleSelector/ModuleSelector.jsx';
-import UserProfileMenu from '@kit/components/UserProfileMenu/UserProfileMenu.jsx';
 import DataGrid from '@kit/components/DataGrid/DataGrid.jsx';
 import Form from '@kit/components/Form/Form.jsx';
 import FormRow from '@kit/components/FormRow/FormRow.jsx';
@@ -148,24 +137,14 @@ const STEPS0 = [
   { id: 's3', title: 'Gerencia', mode: 'any', approvers: [{ id: 'u5', name: 'Marta Sosa', role: 'Gerente', status: 'pending' }] },
 ];
 const PUERTOS = ['Rosario', 'Buenos Aires', 'Bahía Blanca', 'San Lorenzo', 'Necochea', 'Zárate'].map((l, i) => ({ value: String(i), label: l }));
-const MODULES = [
-  { id: 'ports', title: 'Ports', icon: 'app-window', accent: 'blue' },
-  { id: 'billing', title: 'Billing', icon: 'app-window', accent: 'green' },
-  { id: 'grains', title: 'Grains', icon: 'app-window', accent: 'amber' },
-];
-
-const STEPS = [
-  { id: 'ctx', label: 'Contexto', description: 'Movimiento y carga' },
-  { id: 'data', label: 'Datos' },
-  { id: 'conf', label: 'Confirmación' },
-];
 
 // Una página de demo por componente (el sidebar apunta a `only="<clave>"`). Sin frame de Figma.
 function Demo({ title, text, children }) {
   return (
-    <section>
+    <section className="tokSection docPage">
       <h1>{title}</h1>
-      <p style={note}>{text ? text + ' ' : ''}Sin frame de Figma — propuesta a validar con diseño. API y decisiones en el CLAUDE.md del design system.</p>
+      <p className="homeDesc">{text ? text + ' ' : ''}Sin frame de Figma — propuesta a validar con diseño. API y decisiones en el CLAUDE.md del design system.</p>
+      <div className="homeDivider" role="separator" />
       <div style={card}>{children}</div>
     </section>
   );
@@ -220,15 +199,10 @@ export default function ComponentDemos({ only }) {
   const [prod, setProd] = useState('MAI');
   const [prod2, setProd2] = useState(null);
   const toast = useToast();
-  const [loading, setLoading] = useState(false);
   const [radio, setRadio] = useState('camion');
-  const [on, setOn] = useState(true);
-  const [seg, setSeg] = useState('lista');
   const [chip, setChip] = useState(true);
   const [chips, setChips] = useState(['Granos', 'Rosario']);
   const [pop, setPop] = useState(false);
-  const [tab, setTab] = useState('a');
-  const [tabV, setTabV] = useState('a');
   const [pwd, setPwd] = useState('');
   const [monto, setMonto] = useState(1234.5);
   const [pct, setPct] = useState(21);
@@ -242,13 +216,10 @@ export default function ComponentDemos({ only }) {
   const [month, setMonth] = useState('2026-03');
   const [year, setYear] = useState('');
   const [range, setRange] = useState({ start: '', end: '' });
-  const [pg, setPg] = useState(1);
-  const [size, setSize] = useState(10);
   const [drawer, setDrawer] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [cmd, setCmd] = useState(false);
-  const [mod, setMod] = useState('ports');
   const [buques, setBuques] = useState(BUQUES);
   const [gridLoading, setGridLoading] = useState(false);
   const [name, setName] = useState('');
@@ -285,7 +256,6 @@ export default function ComponentDemos({ only }) {
   const [side, setSide] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
   useCommandShortcut(() => setCmd(true));
-  const TAB_ITEMS = [{ id: 'a', label: 'General' }, { id: 'b', label: 'Documentos' }, { id: 'c', label: 'Historial' }, { id: 'd', label: 'Bloqueada', disabled: true }];
   const grid = (min) => ({ display: 'grid', gap: 16, gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))` });
 
   const PAGES = {
@@ -407,7 +377,7 @@ export default function ComponentDemos({ only }) {
           <div style={row}><Button variant="secondary" onClick={() => setSide((v) => !v)}>{side ? 'Ocultar' : 'Mostrar'} detalle</Button></div>
           <SplitView height={320} secondaryOpen={side}
             primary={<DataGrid ariaLabel="Buques" searchable={false} bordered={false} rows={BUQUES} columns={[{ key: 'codigo', label: 'Código', width: 100 }, { key: 'nombre', label: 'Denominación' }]} />}
-            secondary={<DetailPanel title="Estrella del Sur" subtitle="BQ-001" onClose={() => setSide(false)} footer={<><Button variant="tertiary" size="sm">Cerrar</Button><Button size="sm">Editar</Button></>}><DescriptionList columns={1} items={[{ label: 'Puerto', value: 'Rosario' }, { label: 'Eslora', value: '189,5 m' }, { label: 'Estado', value: <Badge type="success">Activo</Badge> }]} /></DetailPanel>} />
+            secondary={<DetailPanel title="Estrella del Sur" subtitle="BQ-001" onClose={() => setSide(false)} footer={<><Button size="sm">Editar</Button><Button variant="tertiary" size="sm">Cerrar</Button></>}><DescriptionList columns={1} items={[{ label: 'Puerto', value: 'Rosario' }, { label: 'Eslora', value: '189,5 m' }, { label: 'Estado', value: <Badge type="success">Activo</Badge> }]} /></DetailPanel>} />
           <SplitView orientation="vertical" height={260} defaultSize={50} primary={<p style={{ ...note, padding: 12 }}>Panel superior</p>} secondary={<p style={{ ...note, padding: 12 }}>Panel inferior</p>} />
         </div>
       </Demo>
@@ -615,61 +585,12 @@ export default function ComponentDemos({ only }) {
       </Demo>
     ),
     elevation: () => (
-      <Demo title="Elevation" text="--elevation-1 (cards, headers sticky) · --elevation-2 (Tooltip, Popover, Menu, Dropdown) · --elevation-3 (Dialog, Drawer) + --color-overlay-scrim.">
+      <Demo title="Elevation" text="--elevation-1 (cards, headers sticky) · --elevation-2 (Tooltip, Popover, DropdownMenu, Dropdown) · --elevation-3 (Dialog, Drawer) + --color-overlay-scrim.">
         <div style={{ ...row, background: 'var(--color-surface-hover)', padding: 24, borderRadius: 12 }}>
           {[1, 2, 3].map((n) => (
             <div key={n} style={{ width: 120, height: 72, borderRadius: 12, background: 'var(--color-surface-default)', boxShadow: `var(--elevation-${n})`, display: 'grid', placeItems: 'center', fontSize: 14 }}>Nivel {n}</div>
           ))}
         </div>
-      </Demo>
-    ),
-    'button-ext': () => (
-      <Demo title="Button: tamaños, destructive y loading" text="Extiende el Button existente: size sm | md (default) | lg, variant destructive y prop loading.">
-        <div style={row}>
-          <Button size="sm">Pequeño</Button>
-          <Button>Mediano</Button>
-          <Button size="lg">Grande</Button>
-          <Button variant="destructive" iconStart="icon-close">Eliminar</Button>
-          <Button variant="secondary" size="sm">Secundario sm</Button>
-          <Button loading={loading} onClick={() => { setLoading(true); setTimeout(() => setLoading(false), 2000); }}>Guardar (2 s)</Button>
-          <Button variant="destructive" loading>Eliminando</Button>
-        </div>
-      </Demo>
-    ),
-    'icon-button': () => (
-      <Demo title="Icon button" text="Composición de Button iconOnly; label obligatorio (aria-label + tooltip nativo).">
-        <div style={row}>
-          <IconButton icon="icon-edit" label="Editar" />
-          <IconButton icon="icon-plus" label="Agregar" variant="primary" />
-          <IconButton icon="icon-refresh" label="Recargar" variant="secondary" size="sm" />
-          <IconButton icon="icon-close" label="Eliminar" variant="destructive" />
-        </div>
-      </Demo>
-    ),
-    'button-group': () => (
-      <Demo title="Button group">
-        <div style={{ display: 'grid', gap: 16 }}>
-          <ButtonGroup><Button>Guardar</Button><Button variant="secondary">Cancelar</Button></ButtonGroup>
-          <ButtonGroup attached aria-label="Vista"><Button variant="secondary">Día</Button><Button variant="secondary">Semana</Button><Button variant="secondary">Mes</Button></ButtonGroup>
-        </div>
-      </Demo>
-    ),
-    radio: () => (
-      <Demo title="Radio">
-        <RadioGroup legend="Modo de transporte" value={radio} onChange={setRadio} options={[{ value: 'camion', label: 'Camión' }, { value: 'tren', label: 'Tren' }, { value: 'barcaza', label: 'Barcaza', disabled: true }]} />
-      </Demo>
-    ),
-    switch: () => (
-      <Demo title="Switch">
-        <div style={{ display: 'grid', gap: 12 }}>
-          <Switch label="Notificaciones" checked={on} onChange={(e) => setOn(e.target.checked)} />
-          <Switch label="Deshabilitado" checked disabled />
-        </div>
-      </Demo>
-    ),
-    segmented: () => (
-      <Demo title="Segmented control">
-        <SegmentedControl aria-label="Vista" value={seg} onChange={setSeg} options={[{ value: 'lista', label: 'Lista', icon: 'icon-maestros' }, { value: 'tarjetas', label: 'Tarjetas' }, { value: 'mapa', label: 'Mapa' }]} />
       </Demo>
     ),
     chip: () => (
@@ -728,36 +649,6 @@ export default function ComponentDemos({ only }) {
         </div>
       </Demo>
     ),
-    menu: () => (
-      <Demo title="Menu">
-        <div style={{ ...row, minHeight: 220, alignItems: 'flex-start' }}>
-          <Menu aria-label="Acciones" trigger={(p) => <IconButton icon="icon-gear" label="Más acciones" {...p} />} items={[
-            { id: 'edit', label: 'Editar', icon: 'icon-edit' },
-            { id: 'dup', label: 'Duplicar' },
-            { id: 'arch', label: 'Archivar', disabled: true },
-            { id: 'del', label: 'Eliminar', icon: 'icon-close', destructive: true, separatorBefore: true },
-          ]} />
-        </div>
-      </Demo>
-    ),
-    stepper: () => (
-      <Demo title="Stepper">
-        <div style={{ display: 'grid', gap: 24 }}>
-          <Stepper steps={STEPS} current={1} />
-          <Stepper steps={STEPS} current={1} error />
-          <Stepper steps={STEPS} current={2} orientation="vertical" />
-        </div>
-      </Demo>
-    ),
-    tabs: () => (
-      <Demo title="Tabs: boxed y vertical" text="variant='boxed' | 'underline' (default) y orientation='vertical'. Flechas, Inicio y Fin navegan.">
-        <div style={{ display: 'grid', gap: 24 }}>
-          <Tabs items={TAB_ITEMS} value={tab} onChange={setTab} aria-label="Detalle" />
-          <Tabs variant="boxed" items={TAB_ITEMS} value={tab} onChange={setTab} aria-label="Detalle boxed" />
-          <Tabs orientation="vertical" items={TAB_ITEMS} value={tabV} onChange={setTabV} aria-label="Detalle vertical" />
-        </div>
-      </Demo>
-    ),
     'input-group': () => (
       <Demo title="Input group" text="TextField con prefix / suffix dentro del mismo borde.">
         <div style={grid(220)}>
@@ -809,15 +700,10 @@ export default function ComponentDemos({ only }) {
     range: () => (
       <Demo title="Date range picker"><div style={{ maxWidth: 300 }}><DateRangePicker label="Rango de fechas" value={range} onChange={(e) => setRange(e.target.value)} /></div><p style={note}>Valor: {range.start || '—'} → {range.end || '—'}</p></Demo>
     ),
-    pagination: () => (
-      <Demo title="Pagination" text="Con tamaño de página y rango.">
-        <Pagination page={pg} totalPages={Math.ceil(87 / size)} total={87} pageSize={size} pageSizeOptions={[10, 25, 50]} onPageSizeChange={(n) => { setSize(n); setPg(1); }} onPrevious={() => setPg((p) => p - 1)} onNext={() => setPg((p) => p + 1)} />
-      </Demo>
-    ),
     drawer: () => (
       <Demo title="Drawer">
         <Button variant="secondary" onClick={() => setDrawer(true)}>Abrir drawer</Button>
-        <Drawer open={drawer} title="Detalle del buque" onClose={() => setDrawer(false)} footer={<><Button variant="secondary" onClick={() => setDrawer(false)}>Cerrar</Button><Button onClick={() => setDrawer(false)}>Guardar</Button></>}>
+        <Drawer open={drawer} title="Detalle del buque" onClose={() => setDrawer(false)} footer={<><Button onClick={() => setDrawer(false)}>Guardar</Button><Button variant="secondary" onClick={() => setDrawer(false)}>Cerrar</Button></>}>
           <TextField label="Denominación" value="MV Paraná Star" onChange={() => {}} />
           <div style={{ height: 16 }} />
           <TextField label="IMO" value="9876543" onChange={() => {}} />
@@ -853,7 +739,7 @@ export default function ComponentDemos({ only }) {
             <Button onClick={() => toast.success('Buque guardado correctamente.')}>Éxito</Button>
             <Button variant="secondary" onClick={() => toast.info('Se actualizó el listado.', { title: 'Datos al día' })}>Info</Button>
             <Button variant="secondary" onClick={() => toast.warning('El certificado vence en 5 días.', { title: 'Documento por vencer' })}>Advertencia</Button>
-            <Button variant="destructive" onClick={() => toast.error('No se pudo guardar. Revisá la conexión e intentá de nuevo.', { title: 'Error al guardar', action: { label: 'Reintentar', onClick: () => toast.success('Guardado.') } })}>Error con acción</Button>
+            <Button destructive onClick={() => toast.error('No se pudo guardar. Revisá la conexión e intentá de nuevo.', { title: 'Error al guardar', action: { label: 'Reintentar', onClick: () => toast.success('Guardado.') } })}>Error con acción</Button>
           </div>
           <div style={row}>
             <Button variant="secondary" onClick={() => { const id = toast.info('Exportando 1.240 filas…', { id: 'export', duration: 0, closable: false }); setTimeout(() => toast.success('Exportación lista: buques.xlsx', { id }), 1800); }}>Proceso: exportar (mismo id se reemplaza)</Button>
@@ -868,17 +754,9 @@ export default function ComponentDemos({ only }) {
     ),
     confirm: () => (
       <Demo title="Confirm dialog">
-        <Button variant="destructive" onClick={() => setConfirm(true)}>Eliminar buque…</Button>
+        <Button destructive onClick={() => setConfirm(true)}>Eliminar buque…</Button>
         <ConfirmDialog open={confirm} destructive loading={busy} title="Eliminar buque" message="Se eliminará MV Paraná Star y sus operaciones asociadas. Esta acción no se puede deshacer." confirmLabel="Eliminar buque"
           onCancel={() => setConfirm(false)} onConfirm={() => { setBusy(true); setTimeout(() => { setBusy(false); setConfirm(false); }, 1500); }} />
-      </Demo>
-    ),
-    context: () => (
-      <Demo title="Context menu" text="Atajo, nunca el único camino a una acción.">
-        <ContextMenu aria-label="Acciones de la fila" items={[{ id: 'v', label: 'Visualizar', icon: 'bi-eye' }, { id: 'e', label: 'Editar', icon: 'icon-edit' }, { id: 'd', label: 'Eliminar', icon: 'icon-close', destructive: true, separatorBefore: true }]}
-          style={{ padding: '24px 20px', border: '1px dashed var(--color-border-default)', borderRadius: 8, fontSize: 14 }}>
-          Clic derecho acá (fila de ejemplo)
-        </ContextMenu>
       </Demo>
     ),
     command: () => (
@@ -890,17 +768,6 @@ export default function ComponentDemos({ only }) {
           { id: 'n', label: 'Nueva operación', group: 'Acciones', icon: 'icon-plus', shortcut: 'N' },
           { id: 'r', label: 'Recargar datos', group: 'Acciones', icon: 'icon-refresh' },
         ]} />
-      </Demo>
-    ),
-    'module-selector': () => (
-      <Demo title="Module selector"><div style={{ minHeight: 200 }}><ModuleSelector modules={MODULES} currentId={mod} onSelect={(m) => setMod(m.id)} /></div></Demo>
-    ),
-    'user-menu': () => (
-      <Demo title="User profile menu">
-        <div style={{ ...row, minHeight: 200, alignItems: 'flex-start' }}>
-          <UserProfileMenu user={{ name: 'Carlos Mendez', email: 'carlos@puertonorte.com' }} items={[{ id: 'p', label: 'Mi perfil', icon: 'bi-person' }, { id: 'c', label: 'Preferencias', icon: 'icon-gear' }]} onSignOut={() => {}} />
-          <UserProfileMenu compact user={{ name: 'Laura Pérez' }} onSignOut={() => {}} />
-        </div>
       </Demo>
     ),
   };

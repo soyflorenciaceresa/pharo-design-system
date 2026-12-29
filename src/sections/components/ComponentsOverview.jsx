@@ -13,7 +13,7 @@ const folderOf = (path) => path.split('/').slice(-2, -1)[0];
 // FloatingPanel es un helper interno de Input. Button y Alert son un solo componente con varias páginas de tipos.
 const GROUPS = [
   ['Acciones', [
-    ['Button', 'Button', 'components/button/overview'], ['Icon button', 'IconButton', 'components/icon-button'],
+    ['Button', 'Button', 'components/button/overview'],
     ['Button group', 'ButtonGroup', 'components/button-group'], ['Toggle button', 'ToggleButton', 'components/toggle-button'],
   ]],
   ['Campos de formulario', [
@@ -34,11 +34,10 @@ const GROUPS = [
   ['Navegación', [
     ['Sidebar', 'Sidebar', 'components/sidebar'], ['Top bar', 'TopBar', 'components/top-bar'], ['Page header', 'PageHeader', null],
     ['Tabs', 'Tabs', 'components/tabs'], ['Pagination', 'Pagination', 'components/pagination'], ['Stepper', 'Stepper', 'components/stepper'],
-    ['Module selector', 'ModuleSelector', 'components/module-selector'], ['User profile menu', 'UserProfileMenu', 'components/user-profile-menu'],
     ['Horizontal scroller', 'HorizontalScroller', null],
   ]],
   ['Menús y overlays', [
-    ['Menu', 'Menu', 'components/menu'], ['Context menu', 'ContextMenu', 'components/context-menu'], ['Tooltip', 'Tooltip', 'components/tooltip'],
+    ['Dropdown menu', 'DropdownMenu', 'components/dropdown-menu'], ['Context menu', 'ContextMenu', 'components/context-menu'], ['Tooltip', 'Tooltip', 'components/tooltip'],
     ['Popover', 'Popover', 'components/popover'], ['Dialog', 'Dialog', 'components/dialog'], ['Confirm dialog', 'ConfirmDialog', 'components/confirm-dialog'],
     ['Drawer', 'Drawer', 'components/drawer'], ['Command menu', 'CommandMenu', 'components/command-menu'], ['Tour popup', 'TourPopup', null],
   ]],
@@ -85,8 +84,8 @@ const GROUPS = [
 // Componentes cuyo código está terminado y validado. Los archivos existen en el kit, pero hasta que se den por
 // hechos la columna Code figura como pendiente; para marcar uno como disponible, agregar su nombre acá.
 const CODE_READY = [];
-// Componentes que no tienen CSS propio porque componen otro (IconButton = Button, ConfirmDialog = Dialog…): su columna CSS figura como disponible.
-const COMPOSED = ['IconButton', 'PasswordField', 'NumericField', 'MaskedField', 'ConfirmDialog'];
+// Componentes que no tienen CSS propio porque componen otro (ConfirmDialog = Dialog…): su columna CSS figura como disponible.
+const COMPOSED = ['PasswordField', 'NumericField', 'MaskedField', 'ConfirmDialog'];
 const has = (files, name, ext) => files.some((f) => f.endsWith(`/${name}/${name}${ext}`));
 
 const exists = (folder) => [...jsxFiles, ...cssFiles].some((f) => folderOf(f) === folder);

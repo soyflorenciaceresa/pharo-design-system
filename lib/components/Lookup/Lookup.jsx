@@ -125,8 +125,8 @@ export default function Lookup({
         onClose={() => setOpen(false)}
         footer={(
           <>
-            <Button variant="tertiary" onClick={() => setOpen(false)}>Cancelar</Button>
             <Button onClick={confirm} disabled={pick == null}>Seleccionar</Button>
+            <Button variant="tertiary" onClick={() => setOpen(false)}>Cancelar</Button>
           </>
         )}
       >

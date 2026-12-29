@@ -10,8 +10,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  /* Área de clic de 24×24 (WCAG 2.5.8) con ícono de 16: el margen negativo conserva la separación visual. */
+  width: 24px;
+  height: 24px;
+  margin: 0 calc(-1 * var(--spacing-xs));
+  border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
   cursor: pointer;
 }
@@ -23,7 +26,7 @@
 
 .chevron:focus-visible {
   outline: 2px solid var(--color-accent-sidebar);
-  outline-offset: 2px;
+  outline-offset: 0;
 }
 
 .label {

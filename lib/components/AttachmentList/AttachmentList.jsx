@@ -1,6 +1,7 @@
 import { Icon } from '../../icons/icons.jsx';
-import IconButton from '../IconButton/IconButton.jsx';
 import Progress from '../Progress/Progress.jsx';
+import Button from '../Button/Button.jsx';
+import Tooltip from '../Tooltip/Tooltip.jsx';
 import styles from './AttachmentList.module.css';
 
 function cx(...classes) {
@@ -47,9 +48,9 @@ export default function AttachmentList({ items, onPreview, onDownload, onRemove,
               )}
             </div>
             <div className={styles.actions}>
-              {onPreview && status === 'uploaded' && <IconButton icon="bi-eye" label={`Ver ${it.name}`} size="sm" onClick={() => onPreview(it)} />}
-              {onDownload && status === 'uploaded' && <IconButton icon="bi-download" label={`Descargar ${it.name}`} size="sm" onClick={() => onDownload(it)} />}
-              {onRemove && !readOnly && <IconButton icon="bi-trash" label={`Quitar ${it.name}`} size="sm" onClick={() => onRemove(it)} />}
+              {onPreview && status === 'uploaded' && <Tooltip content={`Ver ${it.name}`}><Button variant="tertiary" iconOnly iconStart="bi-eye" aria-label={`Ver ${it.name}`} size="sm" onClick={() => onPreview(it)} /></Tooltip>}
+              {onDownload && status === 'uploaded' && <Tooltip content={`Descargar ${it.name}`}><Button variant="tertiary" iconOnly iconStart="bi-download" aria-label={`Descargar ${it.name}`} size="sm" onClick={() => onDownload(it)} /></Tooltip>}
+              {onRemove && !readOnly && <Tooltip content={`Quitar ${it.name}`}><Button variant="tertiary" iconOnly iconStart="bi-trash" aria-label={`Quitar ${it.name}`} size="sm" onClick={() => onRemove(it)} /></Tooltip>}
             </div>
           </li>
         );

@@ -21,14 +21,12 @@ function Piece({ piece }) {
   return (
     <section className="tokSection docPage">
       <h1>{piece.label}</h1>
+      <p className="homeDesc">{piece.description} Sin frame de Figma: armado a partir de una captura de referencia. Pendiente de validar con diseño.</p>
       <Tabs items={TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && (
           <>
             <div className="tokGroup">
-              <h2>Descripción</h2>
-              <p className="typeDesc a11yText">{piece.description}</p>
-              <p className="typeDesc a11yText">Sin frame de Figma: armado a partir de una captura de referencia. Pendiente de validar con diseño.</p>
               <div className="demo demoHero demoHeroTall">{piece.demo}</div>
             </div>
             <div className="tokGroup">

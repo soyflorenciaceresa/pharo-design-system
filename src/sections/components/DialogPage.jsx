@@ -190,15 +190,15 @@ export default function DialogPage() {
   return (
     <section className="tokSection docPage">
       <h1>Dialog</h1>
+      <p className="homeDesc">{DESCRIPTION}</p>
       <Tabs items={TABS} value={tab} onChange={setTab} />
       <div style={{ marginTop: 'var(--spacing-lg)' }} data-panel={tab}>
         {tab === 'spec' && SPEC_SECTIONS.map((t) => (
           <div key={t} className="tokGroup">
-            <h2>{t}</h2>
+            {t !== 'Descripción' && <h2>{t}</h2>}
             {PENDING.includes(t) && <Pending />}
             {t === 'Descripción' && (
               <>
-                <p className="typeDesc">{DESCRIPTION}</p>
                 <div className="demo demoHero demoHeroTall"><div style={{ width: 380 }}><DialogSample /></div></div>
               </>
             )}
